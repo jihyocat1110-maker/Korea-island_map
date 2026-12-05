@@ -230,7 +230,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 <li>시설, 면적, 정책 지원 대상은 2025년 유인섬 현황조사 기준입니다. 서비스 공백은 의료기관, 약국, 초중고, 농협·수협 점포가 없거나 상권업소가 10곳 미만인 항목의 개수입니다.</li>
 <li>고령화율(65세 이상)과 청년비율(19~34세)은 법정동(리) 단위 연말 주민등록 인구로 계산했습니다. 같은 리에 섬이 여럿이면 같은 값을 공유하고, 육지가 섞인 곳은 제외했습니다. 군부대 인구가 주민등록에 잡히는 섬은 값이 낮게 나올 수 있습니다.</li>
 <li>교통 편의성은 2025년 기준으로 나눴습니다. 물때 걷는 길로만 이어지는 섬 8곳은 교통 편의성 비교에서 제외했고, 2025년 운항 항목에는 행정선이 포함됩니다.</li>
-<li>인천 섬의 결항률은 한국해운조합 연안해운 통계연보의 항로별 결항횟수를 운항횟수와 결항횟수의 합으로 나눈 값입니다. 2023년과 2024년 값만 실었고, 2025년 값은 아직 발간된 연보에서 찾지 못해 없습니다. 기항지 섬은 해당 항로 전체 값입니다.</li>
+<li>인천 섬의 결항률은 한국해운조합 연안해운 통계연보(2024~2026년판, 각각 2023·2024·2025년 12월 말 기준)의 항로별 결항횟수를 운항횟수와 결항횟수의 합으로 나눈 값입니다. 기항지 섬은 해당 항로 전체 값입니다. 2025년 표에서 선수-주문(살곶이) 줄은 칸이 밀려 있어 운항·결항횟수를 읽을 수 없고 인천 합계에도 들어 있지 않아서, 주문·볼음·아차도는 세 해 모두 선수-주문(느리)만으로 계산했습니다. 인천-굴업은 2024년부터 집계되어 있습니다.</li>
 </ul>
 </section>
 </main>
@@ -432,8 +432,8 @@ function panel(d){
   <div class="sec"><h3>여객선</h3>`;
   h+=`<div class="row"><span>2025년 운항</span><b>${d.sv||"-"}</b></div>`;
   if(d.rt){
-    h+=`<div class="row"><span>이용 항로</span><b style="text-align:right">${d.rt}</b></div><div class="row"><span>소요 시간</span><b style="text-align:right">${d.tm}</b></div><div class="row"><span>일평균 운항</span><b>${d.dly==null?"-":d.dly+"회"}</b></div><div style="margin-top:6px" class="note">결항률 (결항 ÷ 운항+결항)</div>`;
-    [["2023",d.cr23],["2024",d.cr24]].forEach(([y,v])=>{h+=`<div class="cr"><em>${y}</em><div class="t"><i style="width:${v==null?0:Math.min(100,v*100)}%"></i></div><b>${v==null?"-":(v*100).toFixed(0)+"%"}</b></div>`})}
+    h+=`<div class="row"><span>이용 항로</span><b style="text-align:right">${d.rt}</b></div><div class="row"><span>소요 시간</span><b style="text-align:right">${d.tm}</b></div><div class="row"><span>일평균 운항 (2025)</span><b>${d.dly==null?"-":d.dly+"회"}</b></div><div style="margin-top:6px" class="note">결항률 (결항 ÷ 운항+결항)</div>`;
+    [["2023",d.cr23],["2024",d.cr24],["2025",d.cr25]].forEach(([y,v])=>{h+=`<div class="cr"><em>${y}</em><div class="t"><i style="width:${v==null?0:Math.min(100,v*100)}%"></i></div><b>${v==null?"-":(v*100).toFixed(0)+"%"}</b></div>`})}
   else h+=`<div class="note">${d.inc?"이 섬은 연보 항로에 연결되지 않았거나 육지와 연결된 섬입니다.":"항로별 결항률은 인천 섬만 정리했습니다."}</div>`;
   h+=`</div>`;
   $("#panel").innerHTML=h;$("#br").onclick=()=>{focus=rkey(d);regionPanel(focus);drawIslands()}}
