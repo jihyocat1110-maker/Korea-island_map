@@ -117,7 +117,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
   <div>
     <div class="kick" style="color:var(--line);margin-bottom:6px">지도와 함께 보기</div>
     <h2 id="doctitle">사진 다큐멘터리 〈소멸예보〉</h2>
-    <p id="docdesc"></p>
+    <p id="docdesc" style="white-space:pre-line"></p>
   </div>
   <div class="plays">
     <a class="play" id="docbtn" href="#" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span id="doclabel">인스타그램에서 보기</span></a>
@@ -287,7 +287,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 </main>
 
 <script>
-const DOC={url:"https://www.instagram.com/p/CsOQ1XtJI_I/",title:"사진 다큐멘터리 〈소멸예보〉",desc:"양경준 작가의 사진 시리즈입니다. 인천의 작은 유인도에 남은 주민 열 명의 일상을 담았고, 한때 초등학교가 있던 섬이 어떻게 비어 가는지 보여 줍니다. 제12회 온빛사진상 우수상 수상작이며, 인스타그램에서 #소멸예보를 검색하면 시리즈를 이어서 볼 수 있습니다.",label:"인스타그램에서 보기"};
+const DOC={url:"https://www.instagram.com/p/CsOQ1XtJI_I/",title:"사진 다큐멘터리 〈소멸예보〉",desc:"양경준 작가의 사진 다큐멘터리 시리즈입니다.\n인천의 작은 유인도에 남은 주민 열 명의 일상을 담았고, 한때 초등학교가 있던 섬이 어떻게 비어 가는지 보여 줍니다.",label:"인스타그램에서 보기"};
 const SOM="287201014";
 const $=s=>document.querySelector(s);
 const pct=(v,d=1)=>v==null?"-":(v>0?"+":"")+(v*100).toFixed(d)+"%";
