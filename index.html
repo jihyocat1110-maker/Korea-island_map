@@ -174,6 +174,20 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 .achint{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.55}
 .achint[hidden]{display:none}
 .achint b{color:var(--ink)}
+.rtbtn{margin:10px 0 0;background:#04070b;color:#39ff14;border:1px solid #39ff14;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:13.5px;box-shadow:0 0 8px rgba(57,255,20,.45)}
+.rtbtn[aria-pressed="true"]{background:#39ff14;color:#04070b}
+.mapbox.night{background:#04070b}
+.mapbox.night .prov{fill:#10181f;stroke:#22313d}
+.mapbox.night .isl,.mapbox.night .clu{opacity:.28}
+.mapbox.night .isl.sel{opacity:1}
+.rtline{fill:none;stroke:#39ff14;stroke-width:2.8;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #39ff14) drop-shadow(0 0 8px #39ff14);pointer-events:none}
+.rtflow{fill:none;stroke:#eaffe5;stroke-width:1.3;stroke-dasharray:2 12;vector-effect:non-scaling-stroke;stroke-linecap:round;animation:rtflow 1.4s linear infinite;pointer-events:none}
+@keyframes rtflow{to{stroke-dashoffset:-14}}
+.rtnode{fill:#071a07;stroke:#39ff14;stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px #39ff14);pointer-events:none}
+.rtnode.port{fill:#39ff14}
+.rtlab{fill:#d9ffd3;stroke:#04070b;stroke-width:3px;vector-effect:non-scaling-stroke;paint-order:stroke;stroke-linejoin:round;font-family:var(--f-body);pointer-events:none}
+.rtnote{position:absolute;left:10px;bottom:10px;max-width:70%;font-size:12px;color:#bfffb5;background:rgba(4,7,11,.82);border:1px solid #39ff14;border-radius:8px;padding:5px 9px}
+.rtnote[hidden]{display:none}
 .il .neg{color:var(--neg)} .il .pos{color:var(--postxt)}
 </style>
 <div class="mapcol">
@@ -189,6 +203,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
     <div class="presets" id="presets"></div>
     <div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button></div>
     <div id="tip"></div>
+    <div class="rtnote" id="rtnote" hidden>형광 초록 선: 여객선 항로. 기항지를 이은 대략적인 선이며, 항구 위치도 대략입니다.</div>
   </div>
   <div class="legend" id="legend"></div>
   <p class="hint">처음에는 시군구별로 묶어 보여 줍니다. 원 안의 숫자는 섬의 수이고, 원을 누르면 그 지역의 섬이 하나씩 나타납니다. 확대하면 개별 섬 점(크기는 2025년 인구)으로 바뀝니다.</p>
@@ -295,7 +310,7 @@ function drawClusters(){
     c.setAttribute("cx",px(r.lo).toFixed(2));c.setAttribute("cy",py(r.la).toFixed(2));
     c.setAttribute("fill",cfill(r));c.setAttribute("class","clu");c._r=r;c._rad=7+Math.sqrt(r.n)*3.6;g.appendChild(c);
     const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",px(r.lo).toFixed(2));t.setAttribute("y",py(r.la).toFixed(2));t.setAttribute("class","clt");t.textContent=r.n;t._c=c;g.appendChild(t)});
-  svg.appendChild(g)}
+  svg.appendChild(g);const rr=$("#gr");if(rr)svg.appendChild(rr)}
 function drawIslands(){
   let g=$("#gi");if(g)g.remove();
   lastLevel=level();
@@ -310,11 +325,13 @@ function drawIslands(){
     else c.setAttribute("fill",f);
     c.setAttribute("class","isl"+(sel&&sel.id===d.id?" sel":""));c._d=d;c.dataset.id=d.id;
     g.appendChild(c)});
-  svg.appendChild(g);scaleR()}
+  svg.appendChild(g);const rr=$("#gr");if(rr)svg.appendChild(rr);scaleR()}
 function scaleR(){
   const k=vb.w/svg.getBoundingClientRect().width;
   document.querySelectorAll("#gi circle").forEach(c=>{let b=c._d?radius(c._d):c._rad;if(c._d&&sel&&c._d.id===sel.id)b=Math.max(b,8);c.setAttribute("r",(b*k).toFixed(2))});
-  document.querySelectorAll("#gi .clt").forEach(t=>{t.setAttribute("font-size",(12*k).toFixed(2))})}
+  document.querySelectorAll("#gi .clt").forEach(t=>{t.setAttribute("font-size",(12*k).toFixed(2))});
+  document.querySelectorAll("#gr .rtnode").forEach(c=>c.setAttribute("r",(4.5*k).toFixed(2)));
+  document.querySelectorAll("#gr .rtlab").forEach(t=>{t.setAttribute("font-size",(11.5*k).toFixed(2));t.setAttribute("x",(t._x+7*k).toFixed(2));t.setAttribute("y",(t._y-6*k).toFixed(2))})}
 function setVB(){svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(level()!==lastLevel)drawIslands();else scaleR()}
 function zoomTo(lo0,la0,lo1,la1){
   const x0=px(lo0),x1=px(lo1),y0=py(la1),y1=py(la0);let w=x1-x0,h=y1-y0;const ar=522/560;
@@ -357,7 +374,7 @@ function buildCtl(){
   const m=$("#modes");MODES.forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",k===mode);b.onclick=()=>{mode=k;m.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawIslands();legend()};m.appendChild(b)});
   const c=$("#chips");GROUPS.filter(g=>g[0]!==NOD).forEach(([g,col])=>{const b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed","true");b.innerHTML=`<i style="background:${col}"></i>${g}`;b.onclick=()=>{on.has(g)?on.delete(g):on.add(g);b.setAttribute("aria-pressed",on.has(g));drawIslands()};c.appendChild(b)});
   const p=$("#presets");
-  [["전국",()=>{focus=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY}],["인천 섬",()=>{focus=null;zoomTo(124.55,37.15,126.6,37.95);drawIslands()}],["서해 5도",()=>{focus=null;zoomTo(124.55,37.5,125.9,38.0);drawIslands()}],["남해·전남",()=>{focus=null;zoomTo(125.0,33.9,127.8,35.4);drawIslands()}],["제주",()=>{focus=null;zoomTo(126.0,33.1,127.1,33.75);drawIslands()}]]
+  [["전국",()=>{clearRoutes();focus=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY}],["인천 섬",()=>{focus=null;zoomTo(124.55,37.15,126.6,37.95);drawIslands()}],["서해 5도",()=>{focus=null;zoomTo(124.55,37.5,125.9,38.0);drawIslands()}],["남해·전남",()=>{focus=null;zoomTo(125.0,33.9,127.8,35.4);drawIslands()}],["제주",()=>{focus=null;zoomTo(126.0,33.1,127.1,33.75);drawIslands()}]]
    .forEach(([l,f])=>{const b=document.createElement("button");b.textContent=l;b.onclick=f;p.appendChild(b)});
   const dl=$("#names");[...new Set(D.map(d=>d.nm))].sort((a,b)=>a.localeCompare(b,"ko")).forEach(n=>{const o=document.createElement("option");o.value=n;dl.appendChild(o)});
   const SH={"서울특별시":"서울","부산광역시":"부산","인천광역시":"인천","울산광역시":"울산","경기도":"경기","충청남도":"충남","전북특별자치도":"전북","전라남도":"전남","경상북도":"경북","경상남도":"경남","제주특별자치도":"제주","강원특별자치도":"강원"};
@@ -370,7 +387,7 @@ function buildCtl(){
     cand.forEach(d=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");b.textContent=shortSd(d.sd)+" "+d.sg;b.onclick=()=>{bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));pick(d,true)};bar.appendChild(b)});
     bar.hidden=false;return true}
   $("#q").addEventListener("input",e=>{dupBar(e.target.value.trim())});
-  $("#q").addEventListener("change",e=>{const v=e.target.value.trim();const cand=D.filter(d=>d.nm===v);if(!cand.length){dupBar("");return}if(dupBar(v))return;pick(cand[0],true)})}
+  $("#q").addEventListener("change",e=>{const v=e.target.value.trim();const cand=D.filter(d=>d.nm===v);if(!cand.length){dupBar("");return}if(dupBar(v))return;if(cand[0]===sel)return;pick(cand[0],true)})}
 function legend(){
   $("#chips").classList.toggle("color",mode==="ac");$("#achint").hidden=mode!=="ac";
   const L=$("#legend");
@@ -379,16 +396,65 @@ function legend(){
   else if(mode==="gap")L.innerHTML=`<span>없는 서비스 수</span><span>0</span><span class="bar" style="background:linear-gradient(90deg,#C9CCC6,#7A4FA8)"></span><span>5</span>`;
   else L.innerHTML=GROUPS.filter(g=>g[0]!==NOD).map(([g,c])=>`<span class="chip" style="cursor:default"><i style="background:${c}"></i>${g}</span>`).join("")}
 
+
+/* 항로 보기 */
+let routeOn=false;
+const PORTS={"인천":[126.5976,37.4519,"인천(연안부두)"],"대부":[126.5664,37.2466,"대부도 방아머리"],"삼목":[126.4290,37.4797,"삼목선착장"],"선수":[126.3830,37.6330,"선수선착장"],"하리":[126.3000,37.6450,"하리선착장"]};
+const ROUTES={
+ "인천-백령":["인천",["소청도","대청도"],"백령도"],"백령-인천":["인천",["소청도","대청도"],"백령도"],
+ "백령-소청":["백령도",["대청도"],"소청도"],
+ "인천-연평":["인천",["소연평도"],"연평도"],
+ "인천-덕적":["인천",["자월도"],"덕적도"],
+ "대부-덕적":["대부",["자월도","소야도"],"덕적도"],
+ "인천-이작":["인천",["자월도","승봉도"],"대이작도"],
+ "대부-소이작":["대부",["승봉도","대이작도"],"소이작도"],
+ "선수-주문":["선수",["아차도","볼음도"],"주문도"],
+ "장봉-삼목":["장봉도",["신도"],"삼목"],
+ "인천-굴업":["인천",["문갑도","지도","울도","백아도"],"굴업도"],
+ "진리-울도":["덕적도",["문갑도","굴업도","백아도","지도"],"울도"],
+ "하리-서검":["하리",["미법도"],"서검도"]};
+function nodeOf(n){
+  if(PORTS[n])return {lo:PORTS[n][0],la:PORTS[n][1],label:PORTS[n][2],port:true};
+  const d=D.find(x=>x.sd.startsWith("인천")&&x.nm===n);
+  return d?{lo:d.lo,la:d.la,label:n,port:false}:null}
+function clearRoutes(){
+  const g=$("#gr");if(g)g.remove();routeOn=false;
+  $("#mapbox").classList.remove("night");$("#rtnote").hidden=true;
+  const b=$("#rtbtn");if(b){b.setAttribute("aria-pressed","false");b.textContent="항로 보기 (야간 모드)"}}
+function showRoutes(d){
+  clearRoutes();
+  const names=(d.rt||"").split(",").map(s=>s.trim()).filter(Boolean);
+  const lines=[],nodes=new Map();
+  names.forEach(rn=>{const r=ROUTES[rn];if(!r)return;
+    const st=nodeOf(r[0]),en=nodeOf(r[2]);if(!st||!en)return;
+    const via=r[1].map(nodeOf).filter(Boolean).sort((a,b)=>Math.hypot(a.lo-st.lo,a.la-st.la)-Math.hypot(b.lo-st.lo,b.la-st.la));
+    const pts=[st,...via,en];lines.push(pts);pts.forEach(p=>nodes.set(p.label,p))});
+  if(!lines.length)return;
+  const NS="http://www.w3.org/2000/svg",g=document.createElementNS(NS,"g");g.id="gr";
+  const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+  const seen=new Set();
+  lines.forEach(pts=>{const dd=pts.map((p,i)=>(i?"L":"M")+px(p.lo).toFixed(2)+","+py(p.la).toFixed(2)).join("");if(seen.has(dd))return;seen.add(dd);
+    g.appendChild(mk("path",{d:dd,class:"rtline"}));g.appendChild(mk("path",{d:dd,class:"rtflow"}))});
+  nodes.forEach(p=>{const x=px(p.lo),y=py(p.la);
+    const c=mk("circle",{cx:x,cy:y,class:"rtnode"+(p.port?" port":"")});c._rn=1;g.appendChild(c);
+    const t=mk("text",{class:"rtlab"});t.textContent=p.label;t._x=x;t._y=y;g.appendChild(t)});
+  svg.appendChild(g);routeOn=true;
+  $("#mapbox").classList.add("night");$("#rtnote").hidden=false;
+  const b=$("#rtbtn");if(b){b.setAttribute("aria-pressed","true");b.textContent="항로 끄기"}
+  const los=[...nodes.values()].map(p=>p.lo),las=[...nodes.values()].map(p=>p.la),pad=0.07;
+  zoomTo(Math.min(...los)-pad,Math.min(...las)-pad,Math.max(...los)+pad*3,Math.max(...las)+pad);scaleR()}
+
 /* 섬 카드 */
 function fac(label,v,unit="곳"){return `<div class="row"><span>${label}</span>${v===0?'<b class="none">없음</b>':`<b>${num(v)}${unit}</b>`}</div>`}
 function pick(d,zoom){
-  sel=d;
+  if(d===sel&&routeOn)return;
+  clearRoutes();sel=d;
   document.querySelectorAll("#gi circle").forEach(c=>{const on=c.dataset.id===d.id;c.classList.toggle("sel",on);if(on)c.parentNode.appendChild(c)});scaleR();
   if(zoom){const w=Math.max(40,vb.w>120?60:vb.w);vb={x:px(d.lo)-w/2,y:py(d.la)-w*560/522/2,w,h:w*560/522};setVB()}
   panel(d);
   if(window.matchMedia("(max-width:900px)").matches)$("#panel").scrollIntoView({behavior:"smooth",block:"start"})}
 function pickRegion(k){
-  focus=k;sel=null;const a=D.filter(d=>rkey(d)===k);
+  clearRoutes();focus=k;sel=null;const a=D.filter(d=>rkey(d)===k);
   const xs=a.map(d=>d.lo),ys=a.map(d=>d.la);const padx=0.06,pady=0.05;
   zoomTo(Math.min(...xs)-padx,Math.min(...ys)-pady,Math.max(...xs)+padx,Math.max(...ys)+pady);
   if(vb.w<40){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=40;vb.h=40*560/522;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;}
@@ -415,7 +481,7 @@ function panel(d){
   const gaps=[];if(d.med===0)gaps.push("의료기관 없음");if(d.ph===0)gaps.push("약국 없음");if(d.sch===0)gaps.push("초중고 없음");if(d.fin===0)gaps.push("농협·수협 점포 없음");if(d.biz!=null&&d.biz<10)gaps.push("상권업소 10곳 미만");
   const pol=d.pol1.map(p=>`<span class="badge hot">${p}</span>`).join("");
   const gm=groupMed(d);
-  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}
+  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}${d.rt?`<div><button class="rtbtn" id="rtbtn" type="button" aria-pressed="false">항로 보기 (야간 모드)</button></div>`:""}
   <div class="badges">${d.ac===NOD?"":`<span class="badge" style="border-color:${GC[d.ac]}">${d.ac}</span>`}<span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
   <div class="sec"><h3>인구 변화 2023→2025</h3>
    <div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div>
@@ -436,7 +502,7 @@ function panel(d){
     [["2023",d.cr23],["2024",d.cr24],["2025",d.cr25]].forEach(([y,v])=>{h+=`<div class="cr"><em>${y}</em><div class="t"><i style="width:${v==null?0:Math.min(100,v*100)}%"></i></div><b>${v==null?"-":(v*100).toFixed(0)+"%"}</b></div>`})}
   else h+=`<div class="note">${d.inc?"이 섬은 연보 항로에 연결되지 않았거나 육지와 연결된 섬입니다.":"항로별 결항률은 인천 섬만 정리했습니다."}</div>`;
   h+=`</div>`;
-  $("#panel").innerHTML=h;$("#br").onclick=()=>{focus=rkey(d);regionPanel(focus);drawIslands()}}
+  $("#panel").innerHTML=h;if(d.rt)$("#rtbtn").onclick=()=>{routeOn?clearRoutes():showRoutes(d)};$("#br").onclick=()=>{focus=rkey(d);regionPanel(focus);drawIslands()}}
 
 /* 요약 */
 function summary(){
