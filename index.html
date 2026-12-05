@@ -81,9 +81,6 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
 .plays{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .plays .play{justify-content:center}
 button.play{border:0;cursor:pointer;font-size:inherit}
-.sv{margin-top:12px}
-.sv h3{font-size:15px;margin-bottom:6px}
-.sv iframe{width:100%;height:260px;border:1px solid var(--line);border-radius:10px;background:var(--sea)}
 .maplinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
 .satlink{font-size:13.5px}
 .badge2{display:inline-block;margin:6px 0 0;padding:2px 10px;border:1px solid var(--accent);border-radius:999px;font-size:12.5px;color:var(--accent)}
@@ -174,6 +171,9 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 .dups .dl{font-size:13px;color:var(--muted);margin-right:4px}
 .dups button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px}
 .dups button[aria-pressed="true"]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.achint{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+.achint[hidden]{display:none}
+.achint b{color:var(--ink)}
 .il .neg{color:var(--neg)} .il .pos{color:var(--postxt)}
 </style>
 <div class="mapcol">
@@ -183,6 +183,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
   </div>
   <div class="dups" id="dups" hidden role="group" aria-label="같은 이름의 섬"></div>
   <div class="chips" id="chips" role="group" aria-label="교통 편의성 필터"></div>
+  <div class="achint" id="achint" hidden><b>연륙</b> 육지와 다리·둑으로 이어짐 · <b>배 운항</b> 그 섬에 배가 직접 닿음 · <b>연도 경유 운항</b> 그 섬에는 배가 안 닿지만, 다리로 이어진 이웃 섬에 배가 닿아 그 항구를 이용함 · <b>운항 없음</b> 연륙도 아니고 여객선도 없음 · <b>노두길</b> 물때에 따라 걸어 건너는 길(분석 제외)</div>
   <div class="mapbox" id="mapbox" style="margin-top:10px">
     <svg id="map" viewBox="0 0 522 560" role="img" aria-label="대한민국 유인섬 지도"></svg>
     <div class="presets" id="presets"></div>
@@ -370,7 +371,7 @@ function buildCtl(){
   $("#q").addEventListener("input",e=>{dupBar(e.target.value.trim())});
   $("#q").addEventListener("change",e=>{const v=e.target.value.trim();const cand=D.filter(d=>d.nm===v);if(!cand.length){dupBar("");return}if(dupBar(v))return;pick(cand[0],true)})}
 function legend(){
-  $("#chips").classList.toggle("color",mode==="ac");
+  $("#chips").classList.toggle("color",mode==="ac");$("#achint").hidden=mode!=="ac";
   const L=$("#legend");
   if(mode==="ch")L.innerHTML=`<span>인구 변화율</span><span>-8% 이하</span><span class="bar" style="background:linear-gradient(90deg,var(--neg),var(--neu),var(--pos))"></span><span>+8% 이상</span><span>속 빈 점선 원: 인구 비공개</span>`;
   else if(mode==="ag")L.innerHTML=`<span>고령화율</span><span>20%</span><span class="bar" style="background:linear-gradient(90deg,#C9CCC6,#D98A1F)"></span><span>80%</span><span>속 빈 점선 원: 계산 불가(육지 혼합 등)</span>`;
@@ -413,7 +414,7 @@ function panel(d){
   const gaps=[];if(d.med===0)gaps.push("의료기관 없음");if(d.ph===0)gaps.push("약국 없음");if(d.sch===0)gaps.push("초중고 없음");if(d.fin===0)gaps.push("농협·수협 점포 없음");if(d.biz!=null&&d.biz<10)gaps.push("상권업소 10곳 미만");
   const pol=d.pol1.map(p=>`<span class="badge hot">${p}</span>`).join("");
   const gm=groupMed(d);
-  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}${d.id===SOM?`<div class="sv"><h3>거리뷰</h3><iframe title="지도 섬 거리뷰" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?q=&layer=c&cbll=${d.la},${d.lo}&cbp=11,0,0,0,0&source=embed&output=svembed"></iframe><div class="note">화면이 비어 있으면 이 섬의 촬영 자료가 없는 것입니다. 큰 화면은 <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${d.la},${d.lo}" target="_blank" rel="noopener noreferrer">구글 스트리트뷰 ↗</a> · <a href="https://map.kakao.com/link/roadview/${d.la},${d.lo}" target="_blank" rel="noopener noreferrer">카카오 로드뷰 ↗</a></div></div>`:""}
+  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}
   <div class="badges"><span class="badge" style="border-color:${GC[d.ac]}">${d.ac}</span><span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
   <div class="sec"><h3>인구 변화 2023→2025</h3>
    <div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div>
