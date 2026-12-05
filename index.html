@@ -121,6 +121,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 #map{display:block;width:100%;height:auto;aspect-ratio:522/560;max-height:78vh;cursor:grab}
 #map.drag{cursor:grabbing}
 .prov{fill:var(--land);stroke:var(--landline);stroke-width:.6;vector-effect:non-scaling-stroke}
+.isl.dim{opacity:.16;pointer-events:none;cursor:default}
 .isl{cursor:pointer;stroke:var(--panel);stroke-width:.8;vector-effect:non-scaling-stroke}
 .isl.sel{fill:#E5287A!important;fill-opacity:1!important;stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 6px #E5287A)}
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
@@ -317,13 +318,14 @@ function drawIslands(){
   if(lastLevel==="clu"){drawClusters();scaleR();return}
   g=document.createElementNS("http://www.w3.org/2000/svg","g");g.id="gi";
   [...D].sort((a,b)=>(b.p25||0)-(a.p25||0)).forEach(d=>{
-    if(!visible(d)||(focus&&rkey(d)!==focus))return;
+    if(focus&&rkey(d)!==focus)return;
+    const vis=visible(d);
     const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
     c.setAttribute("cx",px(d.lo).toFixed(2));c.setAttribute("cy",py(d.la).toFixed(2));
     const f=fill(d);
     if(f==="none"){c.setAttribute("fill","none");c.setAttribute("stroke",css("--muted"));c.setAttribute("stroke-dasharray","2 2")}
     else c.setAttribute("fill",f);
-    c.setAttribute("class","isl"+(sel&&sel.id===d.id?" sel":""));c._d=d;c.dataset.id=d.id;
+    c.setAttribute("class","isl"+(vis?"":" dim")+(vis&&sel&&sel.id===d.id?" sel":""));c._d=d;c.dataset.id=d.id;
     g.appendChild(c)});
   svg.appendChild(g);const rr=$("#gr");if(rr)svg.appendChild(rr);scaleR()}
 function scaleR(){
@@ -463,7 +465,7 @@ function pickRegion(k){
 function regionPanel(k){
   const a=D.filter(d=>rkey(d)===k&&visible(d)),all=D.filter(d=>rkey(d)===k);
   const A=a.filter(d=>d.ch!=null),dec=A.length?A.filter(d=>d.ch<0).length/A.length:null;
-  const list=[...all].sort((x,y)=>(y.p25||0)-(x.p25||0)).map(d=>`<button data-id="${d.id}"><span>${d.nm}${visible(d)?"":" (필터로 숨김)"}</span><b>${d.p25==null?"비공개":num(d.p25)+"명"}</b><b class="${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"-":pct(d.ch)}</b></button>`).join("");
+  const list=[...all].sort((x,y)=>(y.p25||0)-(x.p25||0)).map(d=>`<button data-id="${d.id}"${visible(d)?"":" disabled style=\"opacity:.35;pointer-events:none\""}><span>${d.nm}</span><b>${d.p25==null?"비공개":num(d.p25)+"명"}</b><b class="${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"-":pct(d.ch)}</b></button>`).join("");
   $("#panel").innerHTML=`<button class="back" id="bk">← 전국으로</button><h2>${k}</h2><div class="sub">섬 ${all.length}곳 · 2025년 인구 ${num(all.reduce((s,d)=>s+(d.p25||0),0))}명(공개 섬 합)</div>
   <div class="sec"><h3>지역 요약</h3>
    <div class="row"><span>변화율 중앙값</span><b>${pct(med(A.map(d=>d.ch)))}</b></div>
