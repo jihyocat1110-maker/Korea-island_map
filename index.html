@@ -59,6 +59,27 @@ button,select,input{font:inherit;color:inherit}
 #tabs button[aria-selected="true"]{color:var(--ink);font-weight:400;border-bottom-color:var(--accent)}
 .page[hidden]{display:none}
 .page>h2.ph{font-size:26px;margin-bottom:4px}
+.vz .card{display:flex;flex-direction:column;gap:6px}
+.vh{margin:0;color:var(--ink);font-size:14.5px;line-height:1.6}
+.hist{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line);padding-top:18px;position:relative}
+.hist .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.hist .b{width:100%;max-width:46px;border-radius:4px 4px 0 0;min-height:2px}
+.hist .n{font-size:12px;color:var(--ink);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.hl{display:flex;gap:6px}
+.hl span{flex:1;text-align:center;font-size:11.5px;color:var(--muted);padding-top:4px;min-width:0}
+.hbar{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;margin:3px 0;font-size:13px}
+.hbar .t{height:10px;background:#e8ece6;border-radius:5px;overflow:hidden}
+.hbar .t i{display:block;height:100%;border-radius:5px}
+.hbar b{text-align:right;font-variant-numeric:tabular-nums}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 22px}
+.gb{margin:8px 0}
+.gb .nm{font-size:13px;margin-bottom:2px}
+.gb .r{display:grid;grid-template-columns:34px 1fr 40px;gap:6px;align-items:center;font-size:11.5px;color:var(--muted);margin:1px 0}
+.gb .t{height:7px;background:#e8ece6;border-radius:4px;overflow:hidden}
+.gb .t i{display:block;height:100%;border-radius:4px}
+.gb .r b{text-align:right;color:var(--ink);font-weight:400;font-variant-numeric:tabular-nums}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px}
 .pgrid .card h3{font-size:18px;margin-bottom:8px}
 .pgrid p{margin:6px 0}
@@ -221,9 +242,11 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 <h2 class="ph">섬 분석</h2>
 <p class="lede" style="margin-top:4px">1차 분석입니다. 수치는 지도에 쓴 자료에서 이 페이지가 바로 계산한 값입니다.</p>
 <div class="stats" id="stats" style="margin:10px 0 14px"></div>
-<div class="pgrid">
-  <div class="card"><h3>전국 유인섬</h3><div id="f1"></div></div>
-  <div class="card"><h3>인천 섬</h3><div id="f3"></div></div>
+<div class="pgrid vz">
+  <div class="card"><h3>섬 인구는 2년 사이 어떻게 달라졌나</h3><p class="vh" id="v1h"></p><div id="v1"></div><p class="note" id="v1n"></p></div>
+  <div class="card"><h3>섬 주민의 나이 구성</h3><p class="vh" id="v2h"></p><div id="v2"></div><p class="note" id="v2n"></p></div>
+  <div class="card"><h3>생활 서비스가 없는 섬</h3><p class="vh" id="v3h"></p><div id="v3"></div><p class="note" id="v3n"></p></div>
+  <div class="card" style="grid-column:1/-1"><h3>인천 항로 결항률</h3><p class="vh" id="v4h"></p><div id="v4"></div><p class="note" id="v4n"></p></div>
 </div>
 </div>
 <div class="page" id="p-con" role="tabpanel" hidden>
@@ -528,12 +551,48 @@ function summary(){
   const A=D.filter(d=>d.ch!=null),dec=a=>a.filter(d=>d.ch<0).length/a.length;
   const aged=D.filter(d=>d.ag!=null);
   $("#stats").innerHTML=[[D.length,"유인섬"],[num(D.reduce((s,d)=>s+(d.p25||0),0)),"2025년 인구(공개 섬 합)"],[pct(med(A.map(d=>d.ch))),"섬별 변화율 중앙값"],[pc(dec(A),0),"인구가 줄어든 섬"],[D.filter(d=>d.med===0).length,"의료기관이 없는 섬"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
-  const p0=A.reduce((s,d)=>s+d.p23,0),p1=A.reduce((s,d)=>s+d.p25,0);
-  $("#f1").innerHTML=`<p>인구와 변화율을 모두 알 수 있는 섬 ${A.length}곳 중 ${pc(dec(A),0)}가 2023년보다 줄었고, 변화율 중앙값은 ${pct(med(A.map(d=>d.ch)))}입니다. 합산 변화율은 ${pct(p1/p0-1)}로, 큰 섬 몇 곳이 전체를 끌어올립니다.</p><p>고령화율을 구한 섬 ${aged.length}곳의 중앙값은 ${pc(med(aged.map(d=>d.ag)))}, 청년비율 중앙값은 ${pc(med(aged.map(d=>d.yo)))}입니다.</p><p class="note">초중고 학교가 없는 섬 ${D.filter(d=>d.sch===0).length}곳, 농협·수협 점포가 없는 섬 ${D.filter(d=>d.fin===0).length}곳.</p>`;
+  vizNat(A,aged);
   const rows=GROUPS.slice(0,4).map(([g,c])=>{const a=A.filter(d=>d.ac===g);return `<tr><td><span class="chip" style="cursor:default;padding:1px 8px"><i style="background:${c}"></i>${g}</span></td><td>${a.length}</td><td>${pct(med(a.map(d=>d.ch)))}</td><td>${pc(dec(a),0)}</td></tr>`}).join("");
   $("#f2").innerHTML=`<table class="gt"><thead><tr><th>그룹</th><th>섬 수</th><th>변화율 중앙값</th><th>감소 섬</th></tr></thead><tbody>${rows}</tbody></table><p class="note">육지와 이어진 섬과 배가 직접 다니는 섬의 중앙값은 거의 같고, 배가 다니지 않는 섬이 더 크게 줄었습니다. 표본이 작은 그룹은 해석에 주의하세요.</p>`;
-  const I=D.filter(d=>d.inc),IA=I.filter(d=>d.ch!=null);
-  $("#f3").innerHTML=`<p>인천 섬 ${I.length}곳 중 변화율을 구한 ${IA.length}곳의 중앙값은 ${pct(med(IA.map(d=>d.ch)))}이고 ${pc(dec(IA),0)}가 줄었습니다.</p><p>의료기관이 없는 섬 ${I.filter(d=>d.med===0).length}곳, 초중고가 없는 섬 ${I.filter(d=>d.sch===0).length}곳, 농협·수협 점포가 없는 섬 ${I.filter(d=>d.fin===0).length}곳입니다. 인천 섬의 폐교는 모두 ${I.reduce((s,d)=>s+(d.cl||0),0)}곳입니다.</p><p class="note">백령도 결항률은 2023년 42%에서 2024년 24%로 내렸지만 대부분 항로의 결항률은 9~25%대입니다. 섬을 눌러 항로별 값을 확인하세요.</p>`}
+  vizInc();}
+
+/* 섬 분석 시각화 */
+function histo(vals,edges,labels,colors,unit){
+  const cnt=labels.map(()=>0);
+  vals.forEach(v=>{let i=edges.findIndex(e=>v<e);if(i<0)i=labels.length-1;cnt[i]++});
+  const mx=Math.max(...cnt);
+  return `<div class="hist">${cnt.map((n,i)=>`<div class="c" title="${labels[i]}: ${n}곳"><span class="n">${n}</span><div class="b" style="height:${Math.max(2,n/mx*110)}px;background:${colors[i]}"></div></div>`).join("")}</div><div class="hl">${labels.map(l=>`<span>${l}</span>`).join("")}</div>`}
+function vizNat(A,aged){
+  const dec=a=>a.filter(d=>d.ch<0).length/a.length;
+  const p0=A.reduce((s,d)=>s+d.p23,0),p1=A.reduce((s,d)=>s+d.p25,0);
+  const L1=["-20%↓","-20~-10","-10~-5","-5~0","0~5","5~10","10%↑"],E1=[-.2,-.1,-.05,0,.05,.1];
+  const C1=["#41545B","#41545B","#41545B","#41545B","#A0CA68","#A0CA68","#A0CA68"];
+  $("#v1h").innerHTML=`변화율을 구한 섬 ${A.length}곳 중 <b>${pc(dec(A),0)}</b>가 2023년보다 줄었고, 가운데 섬의 변화율은 <b>${pct(med(A.map(d=>d.ch)))}</b>입니다.`;
+  $("#v1").innerHTML=histo(A.map(d=>d.ch),E1,L1,C1);
+  $("#v1n").textContent=`막대는 2023→2025년 인구 변화율 구간별 섬의 수입니다. 어두운 색은 감소, 연두색은 증가입니다. 섬을 모두 합친 변화율은 ${pct(p1/p0-1)}로, 큰 섬 몇 곳이 전체를 끌어올립니다.`;
+  const L2=["20%↓","20~30","30~40","40~50","50~60","60%↑"],E2=[.2,.3,.4,.5,.6];
+  const am=med(aged.map(d=>d.ag)),ym=med(aged.map(d=>d.yo));
+  $("#v2h").innerHTML=`고령화율을 구한 섬 ${aged.length}곳의 중앙값은 <b>${pc(am)}</b>, 청년(15~39세) 비율 중앙값은 <b>${pc(ym)}</b>입니다.`;
+  $("#v2").innerHTML=histo(aged.map(d=>d.ag),E2,L2,["#E9C998","#E4B66F","#DFA146","#D98A1F","#B8730F","#8F5A0C"]);
+  $("#v2n").textContent="막대는 65세 이상 주민 비율(2025년) 구간별 섬의 수입니다. 색이 진할수록 고령화가 심합니다.";
+  const I=D.filter(d=>d.inc);
+  const rowsS=[["의료기관 없음",d=>d.med===0],["초중고 없음",d=>d.sch===0],["농협·수협 점포 없음",d=>d.fin===0]];
+  const bar=(l,a,b,col)=>`<div class="hbar" title="${l}: ${a}/${b}곳"><span>${l}</span><div class="t"><i style="width:${(a/b*100).toFixed(1)}%;background:${col}"></i></div><b>${Math.round(a/b*100)}%</b></div>`;
+  $("#v3h").innerHTML=`전국 ${D.length}개 섬 중 <b>${D.filter(d=>d.med===0).length}곳</b>은 의료기관이, <b>${D.filter(d=>d.sch===0).length}곳</b>은 초중고가, <b>${D.filter(d=>d.fin===0).length}곳</b>은 농협·수협 점포가 없습니다.`;
+  $("#v3").innerHTML=`<div class="lg"><span><i style="background:#41545B"></i>전국 ${D.length}곳</span><span><i style="background:#6A9951"></i>인천 ${I.length}곳</span></div>`+rowsS.map(([l,f])=>`<div>${bar(l,D.filter(f).length,D.length,"#41545B")}${bar("└ 인천",I.filter(f).length,I.length,"#6A9951")}</div>`).join("");
+  $("#v3n").textContent="막대는 해당 시설이 하나도 없는 섬의 비율입니다. 연륙섬처럼 육지 시설을 쓸 수 있는 섬도 섞여 있어 직접 비교에는 주의하세요.";
+}
+function vizInc(){
+  const g=new Map();
+  D.filter(d=>d.cr25!=null).forEach(d=>{const k=[d.cr23,d.cr24,d.cr25].join();if(!g.has(k))g.set(k,{c:[d.cr23,d.cr24,d.cr25],n:[]});g.get(k).n.push(d.nm)});
+  const G=[...g.values()].sort((a,b)=>b.c[2]-a.c[2]);
+  const col=["#C5CDD0","#8A9EA3","#41545B"],yr=["2023","2024","2025"];
+  const mx=Math.max(...G.flatMap(x=>x.c))*1.05;
+  const bk=G.find(x=>x.n.includes("백령도")),hi=G[0];
+  $("#v4h").innerHTML=`2025년 결항률이 가장 높은 항로는 <b>${hi.n.join("·")}</b>(${pc(hi.c[2],0)})입니다. <b>${bk.n.join("·")}</b>는 2023년 ${pc(bk.c[0],0)}에서 ${pc(bk.c[2],0)}로 가장 크게 내렸고, 나머지 항로는 대부분 10~20% 안팎입니다.`;
+  $("#v4").innerHTML=`<div class="lg">${yr.map((y,i)=>`<span><i style="background:${col[i]}"></i>${y}</span>`).join("")}</div>`+`<div class="gg">`+G.map(x=>`<div class="gb"><div class="nm">${x.n.join("·")}</div>${x.c.map((v,i)=>`<div class="r" title="${x.n.join("·")} ${yr[i]}년 ${pc(v,1)}"><span>${yr[i]}</span><div class="t"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col[i]}"></i></div><b>${pc(v,0)}</b></div>`).join("")}</div>`).join("");
+  $("#v4n").textContent="결항률 = 결항 ÷ (운항 + 결항). 같은 항로를 쓰는 섬은 한 묶음으로 보여 줍니다. 한국 연안해운 통계연보(2023~2025년) 기준입니다.";
+}
 
 /* 다큐 */
 function doc(){
