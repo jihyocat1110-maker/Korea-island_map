@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>섬소멸 지도</title>
+<style>
+/* 탭 3개: 지도(다큐+지도), 전국 분석, 연륙/비연륙 분석 */
+@font-face{font-family:"Pretendard";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/Pretendard-Regular.woff2") format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/Pretendard-Bold.woff2") format("woff2")}
+/* 팔레트: #B8EADC #9ED2BA #A0CA68 #6A9951 #4A696C #41545B (바탕·카드는 눈이 편한 off-white) */
+:root{
+  --bg:#f5f5f2; --panel:#fcfcfa; --ink:#41545B; --muted:#4A696C; --line:#9ED2BA;
+  --sea:#4A696C; --land:#fcfcfa; --landline:#9ED2BA; --accent:#4A696C;
+  --neg:#41545B; --neu:#e8ece6; --pos:#A0CA68; --postxt:#5d8a45; --warn:#41545B;
+  --f-display:"Pretendard",system-ui,-apple-system,"Segoe UI",sans-serif; --f-body:"Pretendard",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+b,strong,th,button{font-weight:400!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.6;font-size:15px}
+h1,h2,h3{font-weight:700!important;font-family:var(--f-display);text-wrap:balance;margin:0}
+a{color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="wrap" id="top">
+<style>
+#top{padding-top:28px;padding-bottom:12px}
+.kick{font-size:13px;color:var(--muted);letter-spacing:.02em}
+#top h1{font-size:clamp(28px,5vw,44px);font-weight:400;margin:4px 0 8px;line-height:1.2}
+.lede{max-width:720px;color:var(--muted);margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+</style>
+<div class="kick">빅데이터 저널리즘 기말 프로젝트 · 팀 샐러드 파스타 · 2023~2025</div>
+<h1>섬소멸 지도</h1>
+<p class="lede">전국 유인섬 484곳을 눌러 인구 변화, 고령화, 의료·학교·행정 서비스, 여객선 교통 편의성을 확인하세요. 인천 섬은 항로 결항률까지 담았습니다.</p>
+<div class="stats" id="stats"></div>
+</header>
+
+<nav class="wrap" id="tabs" role="tablist" aria-label="페이지">
+<style>
+#tabs{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px;padding-bottom:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+#tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:400;color:var(--muted);cursor:pointer;font-size:15px}
+#tabs button[aria-selected="true"]{color:var(--ink);font-weight:400;border-bottom-color:var(--accent)}
+.page[hidden]{display:none}
+.page>h2.ph{font-size:26px;margin-bottom:4px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px}
+.pgrid .card h3{font-size:18px;margin-bottom:8px}
+.pgrid p{margin:6px 0}
+table.gt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.gt th,table.gt td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}
+table.gt th:first-child,table.gt td:first-child{text-align:left}
+table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
+.scroll{overflow-x:auto}
+</style>
+<button role="tab" data-p="map" aria-selected="true">섬소멸 지도</button>
+<button role="tab" data-p="nat" aria-selected="false">전국 유인섬 분석</button>
+<button role="tab" data-p="con" aria-selected="false">연륙과 비연륙 분석</button>
+</nav>
+<main class="wrap">
+<div class="page" id="p-map" role="tabpanel">
+<section id="doc" aria-label="사진 다큐멘터리">
+<style>
+#doc{margin-top:20px}
+.docard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--ink);color:var(--panel);border-radius:14px;padding:22px}
+@media (max-width:640px){.docard{grid-template-columns:1fr}}
+.docard h2{font-size:24px;margin-bottom:6px}
+.docard p{margin:0;opacity:.8;max-width:620px}
+.play{display:inline-flex;align-items:center;gap:10px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:400;border-radius:999px;padding:12px 20px;white-space:nowrap}
+.play svg{width:20px;height:20px}
+.play[aria-disabled="true"]{opacity:.55;pointer-events:none}
+</style>
+<div class="docard">
+  <div>
+    <div class="kick" style="color:var(--line);margin-bottom:6px">지도와 함께 보기</div>
+    <h2 id="doctitle">사진 다큐멘터리 〈소멸예보〉</h2>
+    <p id="docdesc"></p>
+  </div>
+  <a class="play" id="docbtn" href="#" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span id="doclabel">온빛 갤러리에서 보기</span>
+  </a>
+</div>
+</section>
+<section id="mapsec" aria-label="섬 지도">
+<style>
+#mapsec{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media (max-width:900px){#mapsec{grid-template-columns:minmax(0,1fr)}}
+.mapcol{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip[aria-pressed="false"]{opacity:.45}
+.search{display:flex;gap:6px;flex:1;min-width:180px}
+.search input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px}
+.mapbox{position:relative;border-radius:10px;overflow:hidden;background:var(--sea);border:1px solid var(--line);touch-action:none}
+#map{display:block;width:100%;height:auto;aspect-ratio:522/560;max-height:78vh;cursor:grab}
+#map.drag{cursor:grabbing}
+.prov{fill:var(--land);stroke:var(--landline);stroke-width:.6;vector-effect:non-scaling-stroke}
+.isl{cursor:pointer;stroke:var(--panel);stroke-width:.8;vector-effect:non-scaling-stroke}
+.isl.sel{stroke:var(--ink);stroke-width:2.2}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:16px;line-height:1}
+.presets{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.presets button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12.5px;text-align:left}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12.5px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:8px}
+.bar{height:10px;width:150px;border-radius:5px}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+@media (min-width:901px){.card.sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.card h2{font-size:22px;font-weight:400}
+.sub{color:var(--muted);font-size:13.5px;margin:2px 0 8px}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 12px}
+.badge{font-size:12px;border-radius:6px;padding:2px 8px;background:var(--bg);border:1px solid var(--line)}
+.badge.hot{border-color:var(--neg);color:var(--neg)}
+.sec{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.sec h3{font-family:var(--f-body);font-size:13px;font-weight:400;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
+.big{font-family:var(--f-display);font-size:30px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.1}
+.big.neg{color:var(--neg)} .big.pos{color:var(--postxt)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+.row span:first-child{color:var(--muted)}
+.row b{font-variant-numeric:tabular-nums}
+.none{color:var(--warn);font-weight:400}
+.note{font-size:12.5px;color:var(--muted)}
+.gapchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.gapchips span{font-size:12px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border-radius:6px;padding:2px 8px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:76px;margin:6px 0 4px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.bars i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.bars small{color:var(--muted);font-size:11.5px}
+.cr{display:grid;grid-template-columns:42px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.cr em{font-style:normal;color:var(--muted)}
+.cr .t{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.cr .t i{display:block;height:100%;background:var(--neg)}
+.empty{color:var(--muted);padding:24px 4px}
+.clu{cursor:pointer;stroke:var(--panel);stroke-width:1.5;vector-effect:non-scaling-stroke;fill-opacity:.92}
+.clt{pointer-events:none;font-weight:400;text-anchor:middle;dominant-baseline:central;fill:var(--ink);stroke:var(--panel);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;font-family:var(--f-body)}
+.cll{pointer-events:none;text-anchor:middle;fill:var(--ink);font-family:var(--f-body);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
+.back{border:1px solid var(--line);background:transparent;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px;margin-bottom:8px}
+.il{display:flex;flex-direction:column;margin-top:6px}
+.il button{display:grid;grid-template-columns:1fr auto auto;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:7px 2px;cursor:pointer;font-size:14px}
+.il button:hover{background:var(--bg)}
+.il b{font-variant-numeric:tabular-nums}
+.il .neg{color:var(--neg)} .il .pos{color:var(--postxt)}
+</style>
+<div class="mapcol">
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="색 기준" id="modes"></div>
+    <div class="search"><input id="q" list="names" placeholder="섬 이름 검색" aria-label="섬 이름 검색"><datalist id="names"></datalist></div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="교통 편의성 필터"></div>
+  <div class="mapbox" id="mapbox" style="margin-top:10px">
+    <svg id="map" viewBox="0 0 522 560" role="img" aria-label="대한민국 유인섬 지도"></svg>
+    <div class="presets" id="presets"></div>
+    <div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button></div>
+    <div id="tip"></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <p class="hint">처음에는 시군구별로 묶어 보여 줍니다. 원 안의 숫자는 섬의 수이고, 원을 누르면 그 지역의 섬이 하나씩 나타납니다. 확대하면 개별 섬 점(크기는 2025년 인구)으로 바뀝니다.</p>
+</div>
+<aside class="card sticky" id="panel" aria-live="polite"><div class="empty">큰 원은 시군구별로 묶은 섬입니다. 숫자는 섬의 수이고, 원을 누르면 그 지역의 섬 목록과 요약이 열립니다. 목록에서 섬을 고르면 개별 정보를 볼 수 있습니다.</div></aside>
+</section>
+</div>
+<div class="page" id="p-nat" role="tabpanel" hidden>
+<h2 class="ph">전국 유인섬 분석</h2>
+<p class="lede" style="margin-top:4px">1차 분석입니다. 수치는 지도에 쓴 자료에서 이 페이지가 바로 계산한 값입니다.</p>
+<div class="pgrid">
+  <div class="card"><h3>전국 유인섬</h3><div id="f1"></div></div>
+  <div class="card"><h3>인천 섬</h3><div id="f3"></div></div>
+</div>
+</div>
+<div class="page" id="p-con" role="tabpanel" hidden>
+<h2 class="ph">연륙과 비연륙 분석</h2>
+<p class="lede" style="margin-top:4px">2차 분석입니다. 2025년 교통 편의성(연륙 여부와 배편 운항)을 기준으로 섬을 나누어 비교했습니다.</p>
+<div class="pgrid">
+  <div class="card"><h3>교통 편의성별 비교</h3><div class="scroll" id="f2"></div></div>
+</div>
+</div>
+
+
+
+
+
+
+<section id="method" aria-label="자료와 한계">
+<style>
+#method{margin:28px 0 40px}
+#method h2{font-size:22px;margin-bottom:6px}
+#method ul{margin:8px 0 0;padding-left:20px;color:var(--muted);max-width:860px}
+#method li{margin:4px 0}
+</style>
+<h2>자료와 한계</h2>
+<ul>
+<li>인구는 한국섬진흥원 유인섬 현황정보(2023~2025)의 총인구입니다. 비공개(*)인 섬은 변화율 계산에서 뺐고, 지도에서는 속 빈 점으로 표시합니다.</li>
+<li>시설, 면적, 정책 지원 대상은 2025년 유인섬 현황조사 기준입니다. 서비스 공백은 의료기관, 약국, 초중고, 농협·수협 점포가 없거나 상권업소가 10곳 미만인 항목의 개수입니다.</li>
+<li>고령화율(65세 이상)과 청년비율(19~34세)은 법정동(리) 단위 연말 주민등록 인구로 계산했습니다. 같은 리에 섬이 여럿이면 같은 값을 공유하고, 육지가 섞인 곳은 제외했습니다. 군부대 인구가 주민등록에 잡히는 섬은 값이 낮게 나올 수 있습니다.</li>
+<li>교통 편의성은 2025년 기준으로 나눴습니다. 노두길 섬은 분석에서 제외했고, 2025년 운항 항목에는 행정선이 포함됩니다.</li>
+<li>인천 섬의 결항률은 한국해운조합 연안해운 통계연보(2022~2024년 기준)의 항로별 결항횟수를 운항횟수와 합한 값으로 나눈 것이며, 기항지 섬은 해당 항로 전체 값입니다.</li>
+</ul>
+</section>
+</main>
+
+<script>
+const DOC={url:"https://www.documentaryonbit.or.kr/default/sample/board/sub02.php?com_board_basic=read_form&&com_board_search_code=&com_board_search_value1=&com_board_search_value2=&com_board_page=&&com_board_id=2&&com_board_idx=33",title:"사진 다큐멘터리 〈소멸예보〉",desc:"양경준 작가의 사진 시리즈입니다. 인천의 작은 유인도에 남은 주민 열 명의 일상을 담았고, 한때 초등학교가 있던 섬이 어떻게 비어 가는지 보여 줍니다. 제12회 온빛사진상 우수상 수상작입니다. 사진은 온빛다큐멘터리 갤러리에서 볼 수 있습니다.",label:"온빛 갤러리에서 보기"};
+const $=s=>document.querySelector(s);
+const pct=(v,d=1)=>v==null?"-":(v>0?"+":"")+(v*100).toFixed(d)+"%";
+const pc=(v,d=1)=>v==null?"-":(v*100).toFixed(d)+"%";
+const num=v=>v==null?"-":Number(v).toLocaleString("ko-KR");
+const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const GROUPS=[["연륙","#A0CA68"],["비연륙(배 운항)","#9ED2BA"],["비연륙(연도 경유 운항)","#6A9951"],["비연륙(운항 없음)","#41545B"],["노두길(제외)","#B8EADC"]];
+const GC=Object.fromEntries(GROUPS);
+let focus=null,forceDots=false,lastLevel="";
+let D=[],PROV=null,mode="ch",on=new Set(GROUPS.map(g=>g[0])),sel=null,incOnly=false;
+const K=100,LON0=124.5,LAT0=38.7,CX=Math.cos(36*Math.PI/180);
+const px=lo=>(lo-LON0)*CX*K, py=la=>(LAT0-la)*K;
+const VB0={x:0,y:0,w:522,h:560}; let vb={...VB0};
+const svg=$("#map");
+const EMPTY='<div class="empty">큰 원은 시군구별로 묶은 섬입니다. 숫자는 섬의 수이고, 원을 누르면 그 지역의 섬 목록과 요약이 열립니다. 목록에서 섬을 고르면 개별 정보를 볼 수 있습니다.</div>';
+
+function mix(a,b,t){const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\w\w/g).map(h=>parseInt(h,16));return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function hex(c){if(c[0]==="#"&&c.length===7)return c.slice(1);return "B8EADC"}
+function colChange(v){const neg=hex(css("--neg")),neu=hex(css("--neu")),pos=hex(css("--pos"));const t=Math.max(-1,Math.min(1,v/0.08));return t<0?mix(neu,neg,-t):mix(neu,pos,t)}
+function colAge(v){const t=Math.max(0,Math.min(1,(v-0.2)/0.6));return mix("B8EADC","41545B",t)}
+function colGap(g){return mix("f0f2ec","6A9951",g/5)}
+function fill(d){
+  if(mode==="ac")return GC[d.ac];
+  if(mode==="ch")return d.ch==null?"none":colChange(d.ch);
+  if(mode==="ag")return d.ag==null?"none":colAge(d.ag);
+  return colGap(d.gap)}
+function visible(d){return on.has(d.ac)&&(!incOnly||d.inc)}
+
+function drawProv(){
+  const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.id="gp";
+  PROV.features.forEach(f=>{const polys=f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates;
+    let dd="";polys.forEach(p=>p.forEach(r=>{dd+="M"+r.map(c=>px(c[0]).toFixed(1)+","+py(c[1]).toFixed(1)).join("L")+"Z"}));
+    const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",dd);p.setAttribute("class","prov");g.appendChild(p)});
+  svg.appendChild(g)}
+function radius(d){return Math.max(3.2,Math.min(13,2.6+Math.sqrt(d.p25||0)*0.16))}
+const rkey=d=>d.sd+" "+d.sg;
+function level(){return focus||forceDots||vb.w<=180?"dots":"clu"}
+function regions(){
+  const m=new Map();D.filter(visible).forEach(d=>{const k=rkey(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});
+  return [...m.entries()].map(([k,a])=>{
+    const ch=a.map(d=>d.ch).filter(v=>v!=null),ag=a.map(d=>d.ag).filter(v=>v!=null);
+    const cnt={};a.forEach(d=>cnt[d.ac]=(cnt[d.ac]||0)+1);
+    return {k,a,n:a.length,pop:a.reduce((s,d)=>s+(d.p25||0),0),ch:med(ch),ag:med(ag),gap:a.reduce((s,d)=>s+d.gap,0)/a.length,ac:Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0][0],
+      la:a.reduce((s,d)=>s+d.la,0)/a.length,lo:a.reduce((s,d)=>s+d.lo,0)/a.length}})}
+function cfill(r){
+  if(mode==="ac")return GC[r.ac];
+  if(mode==="ch")return r.ch==null?css("--neu"):colChange(r.ch);
+  if(mode==="ag")return r.ag==null?css("--neu"):colAge(r.ag);
+  return colGap(r.gap)}
+function drawClusters(){
+  const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.id="gi";
+  regions().sort((a,b)=>b.n-a.n).forEach(r=>{
+    const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",px(r.lo).toFixed(2));c.setAttribute("cy",py(r.la).toFixed(2));
+    c.setAttribute("fill",cfill(r));c.setAttribute("class","clu");c._r=r;c._rad=7+Math.sqrt(r.n)*3.6;g.appendChild(c);
+    const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",px(r.lo).toFixed(2));t.setAttribute("y",py(r.la).toFixed(2));t.setAttribute("class","clt");t.textContent=r.n;t._c=c;g.appendChild(t)});
+  svg.appendChild(g)}
+function drawIslands(){
+  let g=$("#gi");if(g)g.remove();
+  lastLevel=level();
+  if(lastLevel==="clu"){drawClusters();scaleR();return}
+  g=document.createElementNS("http://www.w3.org/2000/svg","g");g.id="gi";
+  [...D].sort((a,b)=>(b.p25||0)-(a.p25||0)).forEach(d=>{
+    if(!visible(d)||(focus&&rkey(d)!==focus))return;
+    const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",px(d.lo).toFixed(2));c.setAttribute("cy",py(d.la).toFixed(2));
+    const f=fill(d);
+    if(f==="none"){c.setAttribute("fill","none");c.setAttribute("stroke",css("--muted"));c.setAttribute("stroke-dasharray","2 2")}
+    else c.setAttribute("fill",f);
+    c.setAttribute("class","isl"+(sel&&sel.id===d.id?" sel":""));c._d=d;c.dataset.id=d.id;
+    g.appendChild(c)});
+  svg.appendChild(g);scaleR()}
+function scaleR(){
+  const k=vb.w/svg.getBoundingClientRect().width;
+  document.querySelectorAll("#gi circle").forEach(c=>c.setAttribute("r",((c._d?radius(c._d):c._rad)*k).toFixed(2)));
+  document.querySelectorAll("#gi .clt").forEach(t=>{t.setAttribute("font-size",(12*k).toFixed(2))})}
+function setVB(){svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(level()!==lastLevel)drawIslands();else scaleR()}
+function zoomTo(lo0,la0,lo1,la1){
+  const x0=px(lo0),x1=px(lo1),y0=py(la1),y1=py(la0);let w=x1-x0,h=y1-y0;const ar=522/560;
+  if(w/h>ar)h=w/ar;else w=h*ar;
+  vb={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};setVB()}
+function zoomBy(f,cx,cy){
+  const nw=Math.max(14,Math.min(522,vb.w*f)),r=nw/vb.w,nh=vb.h*r;
+  const fx=cx==null?vb.x+vb.w/2:cx,fy=cy==null?vb.y+vb.h/2:cy;
+  vb={x:fx-(fx-vb.x)*r,y:fy-(fy-vb.y)*r,w:nw,h:nh};
+  vb.x=Math.max(-20,Math.min(542-vb.w,vb.x));vb.y=Math.max(-20,Math.min(580-vb.h,vb.y));setVB()}
+function toSvg(e){const r=svg.getBoundingClientRect();return [vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h]}
+
+/* 드래그, 휠, 클릭 */
+let drag=null,moved=false;
+svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y};moved=false;svg.setPointerCapture(e.pointerId)});
+svg.addEventListener("pointermove",e=>{
+  if(drag){const r=svg.getBoundingClientRect();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.classList.add("drag");$("#tip").style.display="none"}
+    if(moved){vb.x=drag.vx-dx/r.width*vb.w;vb.y=drag.vy-dy/r.height*vb.h;svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+    return}
+  const t=e.target;const tip=$("#tip");
+  if(t.classList&&t.classList.contains("clu")){const r=t._r,b=$("#mapbox").getBoundingClientRect();
+    tip.textContent=r.k+" · 섬 "+r.n+"곳"+(r.ch!=null?" · 변화율 중앙값 "+pct(r.ch):"");
+    tip.style.display="block";tip.style.left=Math.min(e.clientX-b.left+12,b.width-230)+"px";tip.style.top=(e.clientY-b.top+14)+"px"}
+  else if(t.classList&&t.classList.contains("isl")){const d=t._d,b=$("#mapbox").getBoundingClientRect();
+    tip.textContent=d.nm+" · "+(d.p25==null?"인구 비공개":num(d.p25)+"명")+(d.ch!=null?" · "+pct(d.ch):"");
+    tip.style.display="block";tip.style.left=Math.min(e.clientX-b.left+12,b.width-170)+"px";tip.style.top=(e.clientY-b.top+14)+"px"}
+  else tip.style.display="none"});
+svg.addEventListener("pointerup",e=>{
+  const was=moved;drag=null;svg.classList.remove("drag");
+  if(!was){const t=document.elementFromPoint(e.clientX,e.clientY);if(t&&t.classList&&t.classList.contains("isl"))pick(t._d);else if(t&&t.classList&&t.classList.contains("clu"))pickRegion(t._r.k)}});
+svg.addEventListener("pointerleave",()=>{$("#tip").style.display="none"});
+svg.addEventListener("wheel",e=>{e.preventDefault();const [x,y]=toSvg(e);zoomBy(e.deltaY>0?1.2:1/1.2,x,y)},{passive:false});
+$("#zi").onclick=()=>zoomBy(1/1.5);$("#zo").onclick=()=>zoomBy(1.5);
+window.addEventListener("resize",scaleR);
+
+/* 컨트롤 */
+const MODES=[["ch","인구 변화율"],["ag","고령화율"],["ac","교통 편의성"],["gap","서비스 공백"]];
+function buildCtl(){
+  const m=$("#modes");MODES.forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",k===mode);b.onclick=()=>{mode=k;m.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawIslands();legend()};m.appendChild(b)});
+  const c=$("#chips");GROUPS.forEach(([g,col])=>{const b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed","true");b.innerHTML=`<i style="background:${col}"></i>${g}`;b.onclick=()=>{on.has(g)?on.delete(g):on.add(g);b.setAttribute("aria-pressed",on.has(g));drawIslands()};c.appendChild(b)});
+  const p=$("#presets");
+  [["전국",()=>{focus=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY}],["인천 섬",()=>{focus=null;zoomTo(124.55,37.15,126.6,37.95);drawIslands()}],["서해 5도",()=>{focus=null;zoomTo(124.55,37.5,125.9,38.0);drawIslands()}],["남해·전남",()=>{focus=null;zoomTo(125.0,33.9,127.8,35.4);drawIslands()}],["제주",()=>{focus=null;zoomTo(126.0,33.1,127.1,33.75);drawIslands()}]]
+   .forEach(([l,f])=>{const b=document.createElement("button");b.textContent=l;b.onclick=f;p.appendChild(b)});
+  const dl=$("#names");[...D].sort((a,b)=>a.nm.localeCompare(b.nm,"ko")).forEach(d=>{const o=document.createElement("option");o.value=d.nm;o.label=d.sd+" "+d.sg;dl.appendChild(o)});
+  $("#q").addEventListener("change",e=>{const v=e.target.value.trim();const cand=D.filter(d=>d.nm===v);if(!cand.length)return;const d=cand.sort((a,b)=>(b.p25||0)-(a.p25||0))[0];pick(d,true)})}
+function legend(){
+  const L=$("#legend");
+  if(mode==="ch")L.innerHTML=`<span>인구 변화율</span><span>-8% 이하</span><span class="bar" style="background:linear-gradient(90deg,var(--neg),var(--neu),var(--pos))"></span><span>+8% 이상</span><span>속 빈 점선 원: 인구 비공개</span>`;
+  else if(mode==="ag")L.innerHTML=`<span>고령화율</span><span>20%</span><span class="bar" style="background:linear-gradient(90deg,#B8EADC,#41545B)"></span><span>80%</span><span>속 빈 점선 원: 계산 불가(육지 혼합 등)</span>`;
+  else if(mode==="gap")L.innerHTML=`<span>없는 서비스 수</span><span>0</span><span class="bar" style="background:linear-gradient(90deg,#f0f2ec,#6A9951)"></span><span>5</span>`;
+  else L.innerHTML=GROUPS.map(([g,c])=>`<span class="chip" style="cursor:default"><i style="background:${c}"></i>${g}</span>`).join("")}
+
+/* 섬 카드 */
+function fac(label,v,unit="곳"){return `<div class="row"><span>${label}</span>${v===0?'<b class="none">없음</b>':`<b>${num(v)}${unit}</b>`}</div>`}
+function pick(d,zoom){
+  sel=d;
+  document.querySelectorAll("#gi circle").forEach(c=>c.classList.toggle("sel",c.dataset.id===d.id));
+  if(zoom){const w=Math.max(40,vb.w>120?60:vb.w);vb={x:px(d.lo)-w/2,y:py(d.la)-w*560/522/2,w,h:w*560/522};setVB()}
+  panel(d);
+  if(window.matchMedia("(max-width:900px)").matches)$("#panel").scrollIntoView({behavior:"smooth",block:"start"})}
+function pickRegion(k){
+  focus=k;sel=null;const a=D.filter(d=>rkey(d)===k);
+  const xs=a.map(d=>d.lo),ys=a.map(d=>d.la);const padx=0.06,pady=0.05;
+  zoomTo(Math.min(...xs)-padx,Math.min(...ys)-pady,Math.max(...xs)+padx,Math.max(...ys)+pady);
+  if(vb.w<40){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=40;vb.h=40*560/522;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;}
+  drawIslands();setVB();regionPanel(k);
+  if(window.matchMedia("(max-width:900px)").matches)$("#panel").scrollIntoView({behavior:"smooth",block:"start"})}
+function regionPanel(k){
+  const a=D.filter(d=>rkey(d)===k&&visible(d)),all=D.filter(d=>rkey(d)===k);
+  const A=a.filter(d=>d.ch!=null),dec=A.length?A.filter(d=>d.ch<0).length/A.length:null;
+  const list=[...all].sort((x,y)=>(y.p25||0)-(x.p25||0)).map(d=>`<button data-id="${d.id}"><span>${d.nm}${visible(d)?"":" (필터로 숨김)"}</span><b>${d.p25==null?"비공개":num(d.p25)+"명"}</b><b class="${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"-":pct(d.ch)}</b></button>`).join("");
+  $("#panel").innerHTML=`<button class="back" id="bk">← 전국으로</button><h2>${k}</h2><div class="sub">섬 ${all.length}곳 · 2025년 인구 ${num(all.reduce((s,d)=>s+(d.p25||0),0))}명(공개 섬 합)</div>
+  <div class="sec"><h3>지역 요약</h3>
+   <div class="row"><span>변화율 중앙값</span><b>${pct(med(A.map(d=>d.ch)))}</b></div>
+   <div class="row"><span>인구가 줄어든 섬</span><b>${dec==null?"-":pc(dec,0)}</b></div>
+   <div class="row"><span>고령화율 중앙값</span><b>${pc(med(a.map(d=>d.ag)))}</b></div>
+   <div class="row"><span>의료기관 없는 섬</span><b>${all.filter(d=>d.med===0).length}곳</b></div>
+   <div class="row"><span>초중고 없는 섬</span><b>${all.filter(d=>d.sch===0).length}곳</b></div></div>
+  <div class="sec"><h3>섬 목록 (인구 순, 변화율)</h3><div class="il">${list}</div></div>`;
+  $("#bk").onclick=()=>{focus=null;sel=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY};
+  $("#panel").querySelectorAll(".il button").forEach(b=>b.onclick=()=>{const d=D.find(x=>x.id===b.dataset.id);pick(d,true)})}
+function groupMed(d){const a=D.filter(x=>x.ac===d.ac&&x.ch!=null).map(x=>x.ch);return med(a)}
+function panel(d){
+  const mx=Math.max(d.p23||0,d.p24||0,d.p25||0,1);
+  const bars=[["2023",d.p23],["2024",d.p24],["2025",d.p25]].map(([y,v])=>`<div><span>${v==null?"비공개":num(v)}</span><i style="height:${v==null?2:Math.max(3,v/mx*52)}px"></i><small>${y}</small></div>`).join("");
+  const gaps=[];if(d.med===0)gaps.push("의료기관 없음");if(d.ph===0)gaps.push("약국 없음");if(d.sch===0)gaps.push("초중고 없음");if(d.fin===0)gaps.push("농협·수협 점포 없음");if(d.biz!=null&&d.biz<10)gaps.push("상권업소 10곳 미만");
+  const pol=d.pol1.map(p=>`<span class="badge hot">${p}</span>`).join("");
+  const gm=groupMed(d);
+  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>
+  <div class="badges"><span class="badge" style="border-color:${GC[d.ac]}">${d.ac}</span><span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
+  <div class="sec"><h3>인구 변화 2023→2025</h3>
+   <div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div>
+   ${d.ch!=null&&gm!=null?`<div class="note">같은 교통 편의성 그룹 중앙값 ${pct(gm)}</div>`:`<div class="note">${d.ac==="노두길(제외)"?"노두길 섬은 분석에서 제외했습니다.":"인구가 비공개(*)이거나 2023년 인구가 없어 계산하지 못했습니다."}</div>`}
+   <div class="bars">${bars}</div></div>
+  <div class="sec"><h3>고령화와 청년층</h3>`;
+  if(d.ag!=null)h+=`<div class="row"><span>65세 이상 비율 (2025)</span><b>${pc(d.ag)}</b></div><div class="row"><span>19~34세 비율 (2025)</span><b>${pc(d.yo)}</b></div><div class="row"><span>고령화율 2023→2025</span><b>${pc(d.ag23)} → ${pc(d.ag)}</b></div>${d.ageN>1?`<div class="note">리 단위 값이라 이웃한 섬 ${d.ageN}곳이 같은 값을 공유합니다.</div>`:""}`;
+  else h+=`<div class="note">이 섬은 육지가 섞인 지역이거나 연결이 불확실해 계산하지 않았습니다.</div>`;
+  h+=`</div><div class="sec"><h3>의료·교육·행정 서비스 (2025)</h3>
+   ${fac("의료기관",d.med)}${fac("병상",d.bed,"개")}${fac("의사",d.doc,"명")}${fac("약국",d.ph)}
+   ${fac("초중고 학교",d.sch)}<div class="row"><span>초중고 학생</span><b>${num(d.stu)}명</b></div>${fac("어린이집·유치원",d.kg)}<div class="row"><span>폐교</span><b>${num(d.cl)}곳</b></div>
+   ${fac("행정기관(읍면동사무소)",d.adm)}${fac("치안시설",d.pol)}${fac("소방시설",d.fire)}${fac("우체국",d.po)}${fac("농협·수협 점포",d.fin)}${fac("상권업소",d.biz)}
+   ${gaps.length?`<div class="gapchips">${gaps.map(g=>`<span>${g}</span>`).join("")}</div>`:`<div class="note" style="margin-top:6px">핵심 서비스가 모두 있습니다.</div>`}</div>
+  <div class="sec"><h3>여객선</h3>`;
+  h+=`<div class="row"><span>2025년 운항</span><b>${d.sv||"-"}</b></div>`;
+  if(d.rt){
+    h+=`<div class="row"><span>이용 항로</span><b style="text-align:right">${d.rt}</b></div><div class="row"><span>소요 시간</span><b style="text-align:right">${d.tm}</b></div><div class="row"><span>일평균 운항</span><b>${d.dly==null?"-":d.dly+"회"}</b></div><div style="margin-top:6px" class="note">결항률 (결항 ÷ 운항+결항)</div>`;
+    [["2022",d.cr22],["2023",d.cr23],["2024",d.cr24]].forEach(([y,v])=>{h+=`<div class="cr"><em>${y}</em><div class="t"><i style="width:${v==null?0:Math.min(100,v*100)}%"></i></div><b>${v==null?"-":(v*100).toFixed(0)+"%"}</b></div>`})}
+  else h+=`<div class="note">${d.inc?"이 섬은 연보 항로에 연결되지 않았거나 연륙 섬입니다.":"항로별 결항률은 인천 섬만 정리했습니다."}</div>`;
+  h+=`</div>`;
+  $("#panel").innerHTML=h;$("#br").onclick=()=>{focus=rkey(d);regionPanel(focus);drawIslands()}}
+
+/* 요약 */
+function summary(){
+  const A=D.filter(d=>d.ch!=null),dec=a=>a.filter(d=>d.ch<0).length/a.length;
+  const aged=D.filter(d=>d.ag!=null);
+  $("#stats").innerHTML=[[D.length,"유인섬"],[num(D.reduce((s,d)=>s+(d.p25||0),0)),"2025년 인구(공개 섬 합)"],[pct(med(A.map(d=>d.ch))),"섬별 변화율 중앙값"],[pc(dec(A),0),"인구가 줄어든 섬"],[D.filter(d=>d.med===0).length,"의료기관이 없는 섬"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+  const p0=A.reduce((s,d)=>s+d.p23,0),p1=A.reduce((s,d)=>s+d.p25,0);
+  $("#f1").innerHTML=`<p>인구와 변화율을 모두 알 수 있는 섬 ${A.length}곳 중 ${pc(dec(A),0)}가 2023년보다 줄었고, 변화율 중앙값은 ${pct(med(A.map(d=>d.ch)))}입니다. 합산 변화율은 ${pct(p1/p0-1)}로, 큰 섬 몇 곳이 전체를 끌어올립니다.</p><p>고령화율을 구한 섬 ${aged.length}곳의 중앙값은 ${pc(med(aged.map(d=>d.ag)))}, 청년비율 중앙값은 ${pc(med(aged.map(d=>d.yo)))}입니다.</p><p class="note">초중고 학교가 없는 섬 ${D.filter(d=>d.sch===0).length}곳, 농협·수협 점포가 없는 섬 ${D.filter(d=>d.fin===0).length}곳.</p>`;
+  const rows=GROUPS.slice(0,4).map(([g,c])=>{const a=A.filter(d=>d.ac===g);return `<tr><td><span class="chip" style="cursor:default;padding:1px 8px"><i style="background:${c}"></i>${g}</span></td><td>${a.length}</td><td>${pct(med(a.map(d=>d.ch)))}</td><td>${pc(dec(a),0)}</td></tr>`}).join("");
+  $("#f2").innerHTML=`<table class="gt"><thead><tr><th>그룹</th><th>섬 수</th><th>변화율 중앙값</th><th>감소 섬</th></tr></thead><tbody>${rows}</tbody></table><p class="note">연륙과 배가 다니는 비연륙 섬의 중앙값은 거의 같고, 배가 다니지 않는 섬이 더 크게 줄었습니다. 표본이 작은 그룹은 해석에 주의하세요.</p>`;
+  const I=D.filter(d=>d.inc),IA=I.filter(d=>d.ch!=null);
+  $("#f3").innerHTML=`<p>인천 섬 ${I.length}곳 중 변화율을 구한 ${IA.length}곳의 중앙값은 ${pct(med(IA.map(d=>d.ch)))}이고 ${pc(dec(IA),0)}가 줄었습니다.</p><p>의료기관이 없는 섬 ${I.filter(d=>d.med===0).length}곳, 초중고가 없는 섬 ${I.filter(d=>d.sch===0).length}곳, 농협·수협 점포가 없는 섬 ${I.filter(d=>d.fin===0).length}곳입니다. 인천 섬의 폐교는 모두 ${I.reduce((s,d)=>s+(d.cl||0),0)}곳입니다.</p><p class="note">백령도 결항률은 2023년 42%에서 2024년 24%로 내렸지만 대부분 항로의 결항률은 9~25%대입니다. 섬을 눌러 항로별 값을 확인하세요.</p>`}
+
+/* 다큐 */
+function doc(){
+  $("#doctitle").textContent=DOC.title;$("#docdesc").textContent=DOC.desc;$("#doclabel").textContent=DOC.label;
+  const b=$("#docbtn");
+  if(DOC.url){b.href=DOC.url}else{b.removeAttribute("href");b.setAttribute("aria-disabled","true");$("#doclabel").textContent="영상 링크 준비 중"}}
+
+Promise.all([fetch("islands.json").then(r=>r.json()),fetch("provinces.json").then(r=>r.json())]).then(([d,p])=>{
+  D=d;PROV=p;drawProv();buildCtl();drawIslands();legend();summary();doc();setVB();
+  const pop=[...D].sort((a,b)=>(b.p25||0)-(a.p25||0))[0];void pop;
+}).catch(e=>{$("#panel").innerHTML='<div class="empty">자료를 불러오지 못했습니다. 페이지를 다시 열어 주세요.</div>'});
+
+(function(){const P={map:"p-map",nat:"p-nat",con:"p-con"};
+function go(k,push){if(!P[k])k="map";for(const x in P){document.getElementById(P[x]).hidden=x!==k}
+document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===k));
+if(push)try{history.replaceState(null,"","#"+k)}catch(e){}
+if(k!=="map")window.scrollTo(0,0)}
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.p,true)));
+go((location.hash||"").slice(1),false)})();
+</script>
+</body>
+</html>
