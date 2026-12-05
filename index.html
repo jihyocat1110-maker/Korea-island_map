@@ -235,7 +235,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
   <div class="legend" id="legend"></div>
   <p class="hint">처음에는 시군구별로 묶어 보여 줍니다. 원 안의 숫자는 섬의 수이고, 원을 누르면 그 지역의 섬이 하나씩 나타납니다. 확대하면 개별 섬 점(크기는 2025년 인구)으로 바뀝니다.</p>
 </div>
-<aside class="card sticky" id="panel" aria-live="polite"><div class="empty">큰 원은 시군구별로 묶은 섬입니다. 숫자는 섬의 수이고, 원을 누르면 그 지역의 섬 목록과 요약이 열립니다. 목록에서 섬을 고르면 개별 정보를 볼 수 있습니다.</div></aside>
+<aside class="card sticky" id="panel" aria-live="polite"><div class="empty">원이나 섬을 눌러 보세요.</div></aside>
 </section>
 </div>
 <div class="page" id="p-nat" role="tabpanel" hidden>
@@ -298,7 +298,7 @@ const K=100,LON0=124.5,LAT0=38.7,CX=Math.cos(36*Math.PI/180);
 const px=lo=>(lo-LON0)*CX*K, py=la=>(LAT0-la)*K;
 const VB0={x:0,y:0,w:522,h:560}; let vb={...VB0};
 const svg=$("#map");
-const EMPTY='<div class="empty">큰 원은 시군구별로 묶은 섬입니다. 숫자는 섬의 수이고, 원을 누르면 그 지역의 섬 목록과 요약이 열립니다. 목록에서 섬을 고르면 개별 정보를 볼 수 있습니다.</div>';
+const EMPTY='<div class="empty">원이나 섬을 눌러 보세요.</div>';
 
 function mix(a,b,t){const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\w\w/g).map(h=>parseInt(h,16));return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -524,7 +524,7 @@ function panel(d){
   const gaps=[];if(d.med===0)gaps.push("의료기관 없음");if(d.ph===0)gaps.push("약국 없음");if(d.sch===0)gaps.push("초중고 없음");if(d.fin===0)gaps.push("농협·수협 점포 없음");if(d.biz!=null&&d.biz<10)gaps.push("상권업소 10곳 미만");
   const pol=d.pol1.map(p=>`<span class="badge hot">${p}</span>`).join("");
   const gm=groupMed(d);
-  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}${d.rt?`<div><button class="rtbtn" id="rtbtn" type="button" aria-pressed="false">항로 보기 (야간 모드)</button></div>`:""}
+  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}${d.id==="479401003"?`<p class="note" style="margin:8px 0 0">한국섬진흥원 유인섬 현황정보 기준 수치입니다. 경비·관리 등 상주 인력이 포함됐을 가능성이 있어, 주민이 늘었다고 단정할 수 없습니다.</p>`:""}${d.rt?`<div><button class="rtbtn" id="rtbtn" type="button" aria-pressed="false">항로 보기 (야간 모드)</button></div>`:""}
   <div class="badges">${d.ac===NOD?"":`<span class="badge" style="border-color:${GC[d.ac]}">${d.ac}</span>`}<span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
   <div class="sec"><h3>인구 변화 2023→2025</h3>
    <div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div>
