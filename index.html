@@ -65,7 +65,7 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
 </style>
 <button role="tab" data-p="map" aria-selected="true">섬소멸 지도</button>
 <button role="tab" data-p="nat" aria-selected="false">전국 유인섬 분석</button>
-<button role="tab" data-p="con" aria-selected="false">연륙과 비연륙 분석</button>
+<button role="tab" data-p="con" aria-selected="false">육지 연결 여부 분석</button>
 </nav>
 <main class="wrap">
 <div class="page" id="p-map" role="tabpanel">
@@ -183,7 +183,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
   </div>
   <div class="dups" id="dups" hidden role="group" aria-label="같은 이름의 섬"></div>
   <div class="chips" id="chips" role="group" aria-label="교통 편의성 필터"></div>
-  <div class="achint" id="achint" hidden><b>연륙</b> 육지와 다리·둑으로 이어짐 · <b>배 운항</b> 그 섬에 배가 직접 닿음 · <b>연도 경유 운항</b> 그 섬에는 배가 안 닿지만, 다리로 이어진 이웃 섬에 배가 닿아 그 항구를 이용함 · <b>운항 없음</b> 연륙도 아니고 여객선도 없음 · <b>노두길</b> 물때에 따라 걸어 건너는 길(분석 제외)</div>
+  <div class="achint" id="achint" hidden><b>육지와 연결</b>: 다리나 둑으로 육지와 이어진 섬 · <b>배로 직접 이동</b>: 그 섬에 여객선이 직접 닿음 · <b>다리 건너 이웃 섬 항구 이용</b>: 그 섬에는 배가 안 닿지만, 다리로 이어진 옆 섬 항구에서 배를 탐 · <b>배편 없음</b>: 육지와도 안 이어져 있고 여객선도 없음 · <b>물때 걷는 길</b>: 바닷물이 빠지면 걸어서 건너는 길이 있는 섬(분석 제외)</div>
   <div class="mapbox" id="mapbox" style="margin-top:10px">
     <svg id="map" viewBox="0 0 522 560" role="img" aria-label="대한민국 유인섬 지도"></svg>
     <div class="presets" id="presets"></div>
@@ -205,8 +205,8 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 </div>
 </div>
 <div class="page" id="p-con" role="tabpanel" hidden>
-<h2 class="ph">연륙과 비연륙 분석</h2>
-<p class="lede" style="margin-top:4px">2차 분석입니다. 2025년 교통 편의성(연륙 여부와 배편 운항)을 기준으로 섬을 나누어 비교했습니다.</p>
+<h2 class="ph">육지 연결 여부 분석</h2>
+<p class="lede" style="margin-top:4px">2차 분석입니다. 2025년 교통 편의성(육지와의 연결 여부와 배편)을 기준으로 섬을 나누어 비교했습니다.</p>
 <div class="pgrid">
   <div class="card"><h3>교통 편의성별 비교</h3><div class="scroll" id="f2"></div></div>
 </div>
@@ -229,7 +229,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 <li>인구는 한국섬진흥원 유인섬 현황정보(2023~2025)의 총인구입니다. 비공개(*)인 섬은 변화율 계산에서 뺐고, 지도에서는 속 빈 점으로 표시합니다.</li>
 <li>시설, 면적, 정책 지원 대상은 2025년 유인섬 현황조사 기준입니다. 서비스 공백은 의료기관, 약국, 초중고, 농협·수협 점포가 없거나 상권업소가 10곳 미만인 항목의 개수입니다.</li>
 <li>고령화율(65세 이상)과 청년비율(19~34세)은 법정동(리) 단위 연말 주민등록 인구로 계산했습니다. 같은 리에 섬이 여럿이면 같은 값을 공유하고, 육지가 섞인 곳은 제외했습니다. 군부대 인구가 주민등록에 잡히는 섬은 값이 낮게 나올 수 있습니다.</li>
-<li>교통 편의성은 2025년 기준으로 나눴습니다. 노두길 섬은 분석에서 제외했고, 2025년 운항 항목에는 행정선이 포함됩니다.</li>
+<li>교통 편의성은 2025년 기준으로 나눴습니다. 물때 걷는 길 섬은 분석에서 제외했고, 2025년 운항 항목에는 행정선이 포함됩니다.</li>
 <li>인천 섬의 결항률은 한국해운조합 연안해운 통계연보(2022~2024년 기준)의 항로별 결항횟수를 운항횟수와 합한 값으로 나눈 것이며, 기항지 섬은 해당 항로 전체 값입니다.</li>
 </ul>
 </section>
@@ -243,7 +243,7 @@ const pct=(v,d=1)=>v==null?"-":(v>0?"+":"")+(v*100).toFixed(d)+"%";
 const pc=(v,d=1)=>v==null?"-":(v*100).toFixed(d)+"%";
 const num=v=>v==null?"-":Number(v).toLocaleString("ko-KR");
 const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
-const GROUPS=[["연륙","#6A9951"],["비연륙(배 운항)","#3A9BD0"],["비연륙(연도 경유 운항)","#E0A92B"],["비연륙(운항 없음)","#C8452E"],["노두길(제외)","#B4B8B2"]];
+const GROUPS=[["육지와 연결","#6A9951"],["배로 직접 이동","#3A9BD0"],["다리 건너 이웃 섬 항구 이용","#E0A92B"],["배편 없음","#C8452E"],["물때 걷는 길(제외)","#B4B8B2"]];
 const GC=Object.fromEntries(GROUPS);
 let focus=null,forceDots=false,lastLevel="";
 let D=[],PROV=null,mode="ch",on=new Set(GROUPS.map(g=>g[0])),sel=null,incOnly=false;
@@ -418,7 +418,7 @@ function panel(d){
   <div class="badges"><span class="badge" style="border-color:${GC[d.ac]}">${d.ac}</span><span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
   <div class="sec"><h3>인구 변화 2023→2025</h3>
    <div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div>
-   ${d.ch!=null&&gm!=null?`<div class="note">같은 교통 편의성 그룹 중앙값 ${pct(gm)}</div>`:`<div class="note">${d.ac==="노두길(제외)"?"노두길 섬은 분석에서 제외했습니다.":"인구가 비공개(*)이거나 2023년 인구가 없어 계산하지 못했습니다."}</div>`}
+   ${d.ch!=null&&gm!=null?`<div class="note">같은 교통 편의성 그룹 중앙값 ${pct(gm)}</div>`:`<div class="note">${d.ac==="물때 걷는 길(제외)"?"물때 걷는 길 섬은 분석에서 제외했습니다.":"인구가 비공개(*)이거나 2023년 인구가 없어 계산하지 못했습니다."}</div>`}
    <div class="bars">${bars}</div></div>
   <div class="sec"><h3>고령화와 청년층</h3>`;
   if(d.ag!=null)h+=`<div class="row"><span>65세 이상 비율 (2025)</span><b>${pc(d.ag)}</b></div><div class="row"><span>19~34세 비율 (2025)</span><b>${pc(d.yo)}</b></div><div class="row"><span>고령화율 2023→2025</span><b>${pc(d.ag23)} → ${pc(d.ag)}</b></div>${d.ageN>1?`<div class="note">리 단위 값이라 이웃한 섬 ${d.ageN}곳이 같은 값을 공유합니다.</div>`:""}`;
@@ -433,7 +433,7 @@ function panel(d){
   if(d.rt){
     h+=`<div class="row"><span>이용 항로</span><b style="text-align:right">${d.rt}</b></div><div class="row"><span>소요 시간</span><b style="text-align:right">${d.tm}</b></div><div class="row"><span>일평균 운항</span><b>${d.dly==null?"-":d.dly+"회"}</b></div><div style="margin-top:6px" class="note">결항률 (결항 ÷ 운항+결항)</div>`;
     [["2022",d.cr22],["2023",d.cr23],["2024",d.cr24]].forEach(([y,v])=>{h+=`<div class="cr"><em>${y}</em><div class="t"><i style="width:${v==null?0:Math.min(100,v*100)}%"></i></div><b>${v==null?"-":(v*100).toFixed(0)+"%"}</b></div>`})}
-  else h+=`<div class="note">${d.inc?"이 섬은 연보 항로에 연결되지 않았거나 연륙 섬입니다.":"항로별 결항률은 인천 섬만 정리했습니다."}</div>`;
+  else h+=`<div class="note">${d.inc?"이 섬은 연보 항로에 연결되지 않았거나 육지와 연결된 섬입니다.":"항로별 결항률은 인천 섬만 정리했습니다."}</div>`;
   h+=`</div>`;
   $("#panel").innerHTML=h;$("#br").onclick=()=>{focus=rkey(d);regionPanel(focus);drawIslands()}}
 
@@ -445,7 +445,7 @@ function summary(){
   const p0=A.reduce((s,d)=>s+d.p23,0),p1=A.reduce((s,d)=>s+d.p25,0);
   $("#f1").innerHTML=`<p>인구와 변화율을 모두 알 수 있는 섬 ${A.length}곳 중 ${pc(dec(A),0)}가 2023년보다 줄었고, 변화율 중앙값은 ${pct(med(A.map(d=>d.ch)))}입니다. 합산 변화율은 ${pct(p1/p0-1)}로, 큰 섬 몇 곳이 전체를 끌어올립니다.</p><p>고령화율을 구한 섬 ${aged.length}곳의 중앙값은 ${pc(med(aged.map(d=>d.ag)))}, 청년비율 중앙값은 ${pc(med(aged.map(d=>d.yo)))}입니다.</p><p class="note">초중고 학교가 없는 섬 ${D.filter(d=>d.sch===0).length}곳, 농협·수협 점포가 없는 섬 ${D.filter(d=>d.fin===0).length}곳.</p>`;
   const rows=GROUPS.slice(0,4).map(([g,c])=>{const a=A.filter(d=>d.ac===g);return `<tr><td><span class="chip" style="cursor:default;padding:1px 8px"><i style="background:${c}"></i>${g}</span></td><td>${a.length}</td><td>${pct(med(a.map(d=>d.ch)))}</td><td>${pc(dec(a),0)}</td></tr>`}).join("");
-  $("#f2").innerHTML=`<table class="gt"><thead><tr><th>그룹</th><th>섬 수</th><th>변화율 중앙값</th><th>감소 섬</th></tr></thead><tbody>${rows}</tbody></table><p class="note">연륙과 배가 다니는 비연륙 섬의 중앙값은 거의 같고, 배가 다니지 않는 섬이 더 크게 줄었습니다. 표본이 작은 그룹은 해석에 주의하세요.</p>`;
+  $("#f2").innerHTML=`<table class="gt"><thead><tr><th>그룹</th><th>섬 수</th><th>변화율 중앙값</th><th>감소 섬</th></tr></thead><tbody>${rows}</tbody></table><p class="note">육지와 이어진 섬과 배가 직접 다니는 섬의 중앙값은 거의 같고, 배가 다니지 않는 섬이 더 크게 줄었습니다. 표본이 작은 그룹은 해석에 주의하세요.</p>`;
   const I=D.filter(d=>d.inc),IA=I.filter(d=>d.ch!=null);
   $("#f3").innerHTML=`<p>인천 섬 ${I.length}곳 중 변화율을 구한 ${IA.length}곳의 중앙값은 ${pct(med(IA.map(d=>d.ch)))}이고 ${pc(dec(IA),0)}가 줄었습니다.</p><p>의료기관이 없는 섬 ${I.filter(d=>d.med===0).length}곳, 초중고가 없는 섬 ${I.filter(d=>d.sch===0).length}곳, 농협·수협 점포가 없는 섬 ${I.filter(d=>d.fin===0).length}곳입니다. 인천 섬의 폐교는 모두 ${I.reduce((s,d)=>s+(d.cl||0),0)}곳입니다.</p><p class="note">백령도 결항률은 2023년 42%에서 2024년 24%로 내렸지만 대부분 항로의 결항률은 9~25%대입니다. 섬을 눌러 항로별 값을 확인하세요.</p>`}
 
