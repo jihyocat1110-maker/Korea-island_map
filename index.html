@@ -204,7 +204,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
     <div class="presets" id="presets"></div>
     <div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button></div>
     <div id="tip"></div>
-    <div class="rtnote" id="rtnote" hidden>형광 초록 선: 여객선 항로. 기항지를 이은 대략적인 선이며, 항구 위치도 대략입니다.</div>
+    <div class="rtnote" id="rtnote" hidden>형광 초록 선: 여객선 항로. 기항지를 이은 대략적인 선입니다. 출발 항구는 공개된 좌표를 지도 해안선에 맞춘 위치, 섬은 섬 중심 위치라 실제 선착장과 수백 m~수 km 어긋날 수 있습니다.</div>
   </div>
   <div class="legend" id="legend"></div>
   <p class="hint">처음에는 시군구별로 묶어 보여 줍니다. 원 안의 숫자는 섬의 수이고, 원을 누르면 그 지역의 섬이 하나씩 나타납니다. 확대하면 개별 섬 점(크기는 2025년 인구)으로 바뀝니다.</p>
@@ -401,7 +401,17 @@ function legend(){
 
 /* 항로 보기 */
 let routeOn=false;
-const PORTS={"인천":[126.5976,37.4519,"인천(연안부두)"],"대부":[126.5664,37.2466,"대부도 방아머리"],"삼목":[126.4290,37.4797,"삼목선착장"],"선수":[126.3830,37.6330,"선수선착장"],"하리":[126.3000,37.6450,"하리선착장"]};
+const PORTS={"인천":[126.5976,37.4519,"인천(연안부두)"],"대부":[126.5833,37.3,"대부도 방아머리"],"삼목":[126.4290,37.4797,"삼목선착장"],"선수":[126.3833,37.6333,"선수선착장"],"하리":[126.2833,37.7333,"하리선착장"],
+ "백령도":[124.7333,37.95],"대청도":[124.7167,37.8333],"소청도":[124.75,37.7833],"연평도":[125.7167,37.65],"소연평도":[125.7167,37.6167],
+ "덕적도":[126.15,37.2333],"자월도":[126.3167,37.25],"소야도":[126.15,37.2167],"승봉도":[126.2833,37.1667],"대이작도":[126.2333,37.1667],
+ "문갑도":[126.1,37.1667],"굴업도":[126.0,37.2],"백아도":[125.9667,37.0833],"울도":[126.0,37.0333],"지도":[126.0,37.0667],
+ "주문도":[126.2333,37.65],"볼음도":[126.2,37.65],"아차도":[126.25,37.6667],"미법도":[126.2667,37.7333],"서검도":[126.2333,37.7],"신도":[126.4333,37.5167],"장봉도":[126.3833,37.5333]};
+let COAST=null;
+function snap(lo,la){
+  if(!COAST){COAST=[];PROV.features.forEach(f=>{const polys=f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates;polys.forEach(p=>p.forEach(r=>r.forEach(c=>COAST.push(c))))})}
+  let best=null,bd=0.02;
+  for(const c of COAST){const d=Math.hypot(c[0]-lo,c[1]-la);if(d<bd){bd=d;best=c}}
+  return best?[best[0],best[1]]:[lo,la]}
 const ROUTES={
  "인천-백령":["인천",["소청도","대청도"],"백령도"],"백령-인천":["인천",["소청도","대청도"],"백령도"],
  "백령-소청":["백령도",["대청도"],"소청도"],
@@ -416,7 +426,8 @@ const ROUTES={
  "진리-울도":["덕적도",["문갑도","굴업도","백아도","지도"],"울도"],
  "하리-서검":["하리",["미법도"],"서검도"]};
 function nodeOf(n){
-  if(PORTS[n])return {lo:PORTS[n][0],la:PORTS[n][1],label:PORTS[n][2],port:true};
+  const p=PORTS[n];
+  if(p&&p[2]){const q=snap(p[0],p[1]);return {lo:q[0],la:q[1],label:p[2],port:true}}
   const d=D.find(x=>x.sd.startsWith("인천")&&x.nm===n);
   return d?{lo:d.lo,la:d.la,label:n,port:false}:null}
 function clearRoutes(){
