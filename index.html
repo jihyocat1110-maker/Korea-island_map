@@ -298,7 +298,7 @@ const K=100,LON0=124.5,LAT0=38.7,CX=Math.cos(36*Math.PI/180);
 const px=lo=>(lo-LON0)*CX*K, py=la=>(LAT0-la)*K;
 const VB0={x:0,y:0,w:522,h:560}; let vb={...VB0};
 const svg=$("#map");
-const EMPTY='<div class="empty">원이나 섬을 눌러 보세요.</div>';
+const EMPTY='<div class="empty">원이나 섬을 눌러 보세요.</div>',BLANK='<div class="empty">&nbsp;</div>';
 
 function mix(a,b,t){const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\w\w/g).map(h=>parseInt(h,16));return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -406,7 +406,7 @@ function buildCtl(){
   const m=$("#modes");MODES.forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",k===mode);b.onclick=()=>{mode=k;m.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawIslands();legend()};m.appendChild(b)});
   const c=$("#chips");GROUPS.filter(g=>g[0]!==NOD).forEach(([g,col])=>{const b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed","true");b.innerHTML=`<i style="background:${col}"></i>${g}`;b.onclick=()=>{on.has(g)?on.delete(g):on.add(g);b.setAttribute("aria-pressed",on.has(g));drawIslands()};c.appendChild(b)});
   const p=$("#presets");
-  [["전국",()=>{clearRoutes();focus=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY}],["인천 섬",()=>{focus=null;zoomTo(124.55,37.15,126.6,37.95);drawIslands()}],["서해 5도",()=>{focus=null;zoomTo(124.55,37.5,125.9,38.0);drawIslands()}],["남해·전남",()=>{focus=null;zoomTo(125.0,33.9,127.8,35.4);drawIslands()}],["제주",()=>{focus=null;zoomTo(126.0,33.1,127.1,33.75);drawIslands()}]]
+  [["전국",()=>{clearRoutes();focus=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=BLANK}],["인천 섬",()=>{focus=null;zoomTo(124.55,37.15,126.6,37.95);drawIslands()}],["서해 5도",()=>{focus=null;zoomTo(124.55,37.5,125.9,38.0);drawIslands()}],["남해·전남",()=>{focus=null;zoomTo(125.0,33.9,127.8,35.4);drawIslands()}],["제주",()=>{focus=null;zoomTo(126.0,33.1,127.1,33.75);drawIslands()}]]
    .forEach(([l,f])=>{const b=document.createElement("button");b.textContent=l;b.onclick=f;p.appendChild(b)});
   const dl=$("#names");[...new Set(D.map(d=>d.nm))].sort((a,b)=>a.localeCompare(b,"ko")).forEach(n=>{const o=document.createElement("option");o.value=n;dl.appendChild(o)});
   const SH={"서울특별시":"서울","부산광역시":"부산","인천광역시":"인천","울산광역시":"울산","경기도":"경기","충청남도":"충남","전북특별자치도":"전북","전라남도":"전남","경상북도":"경북","경상남도":"경남","제주특별자치도":"제주","강원특별자치도":"강원"};
@@ -515,7 +515,7 @@ function regionPanel(k){
    <div class="row"><span>의료기관 없는 섬</span><b>${all.filter(d=>d.med===0).length}곳</b></div>
    <div class="row"><span>초중고 없는 섬</span><b>${all.filter(d=>d.sch===0).length}곳</b></div></div>
   <div class="sec"><h3>섬 목록 (인구 순, 변화율)</h3><div class="il">${list}</div></div>`;
-  $("#bk").onclick=()=>{focus=null;sel=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY};
+  $("#bk").onclick=()=>{focus=null;sel=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=BLANK};
   $("#panel").querySelectorAll(".il button").forEach(b=>b.onclick=()=>{const d=D.find(x=>x.id===b.dataset.id);pick(d,true)})}
 function groupMed(d){const a=D.filter(x=>x.ac===d.ac&&x.ch!=null).map(x=>x.ch);return med(a)}
 function panel(d){
@@ -611,7 +611,7 @@ Promise.all([fetch("islands.json").then(r=>r.json()),fetch("provinces.json").the
 function go(k,push){if(!P[k])k="map";for(const x in P){document.getElementById(P[x]).hidden=x!==k}
 document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===k));
 if(push)try{history.replaceState(null,"","#"+k)}catch(e){}
-if(k!=="map")window.scrollTo(0,0)}
+if(k!=="map"){window.scrollTo(0,0);clearRoutes();focus=null;sel=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY}}
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.p,true)));
 go((location.hash||"").slice(1),false)})();
 </script>
