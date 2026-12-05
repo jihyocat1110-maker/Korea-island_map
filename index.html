@@ -78,6 +78,12 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
 .docard p{margin:0;opacity:.8;max-width:620px}
 .play{display:inline-flex;align-items:center;gap:10px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:400;border-radius:999px;padding:12px 20px;white-space:nowrap}
 .play svg{width:20px;height:20px}
+.plays{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.plays .play{justify-content:center}
+button.play{border:0;cursor:pointer;font-size:inherit}
+.satlink{display:inline-block;margin:8px 0 0;font-size:13.5px}
+.badge2{display:inline-block;margin:6px 0 0;padding:2px 10px;border:1px solid var(--accent);border-radius:999px;font-size:12.5px;color:var(--accent)}
+.play.ghost{background:transparent;color:var(--panel);border:1px solid var(--line)}
 .play[aria-disabled="true"]{opacity:.55;pointer-events:none}
 </style>
 <div class="docard">
@@ -86,9 +92,12 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
     <h2 id="doctitle">사진 다큐멘터리 〈소멸예보〉</h2>
     <p id="docdesc"></p>
   </div>
-  <a class="play" id="docbtn" href="#" target="_blank" rel="noopener noreferrer">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span id="doclabel">온빛 갤러리에서 보기</span>
-  </a>
+  <div class="plays">
+    <a class="play" id="docbtn" href="#" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><span id="doclabel">인스타그램에서 보기</span></a>
+    <button class="play ghost" id="somap" type="button"><span>지도에서 〈소멸예보〉 섬 보기</span></button>
+    <a class="play ghost" href="https://www.instagram.com/explore/tags/소멸예보/" target="_blank" rel="noopener noreferrer"><span>#소멸예보 시리즈 검색</span></a>
+    <a class="play ghost" href="https://www.documentaryonbit.or.kr/default/sample/board/sub02.php?com_board_basic=read_form&&com_board_search_code=&com_board_search_value1=&com_board_search_value2=&com_board_page=&&com_board_id=2&&com_board_idx=33" target="_blank" rel="noopener noreferrer"><span>온빛 갤러리</span></a>
+  </div>
 </div>
 </section>
 <section id="mapsec" aria-label="섬 지도">
@@ -102,6 +111,7 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+#chips:not(.color) .chip i{display:none}
 .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .chip[aria-pressed="false"]{opacity:.45}
 .search{display:flex;gap:6px;flex:1;min-width:180px}
@@ -111,7 +121,7 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
 #map.drag{cursor:grabbing}
 .prov{fill:var(--land);stroke:var(--landline);stroke-width:.6;vector-effect:non-scaling-stroke}
 .isl{cursor:pointer;stroke:var(--panel);stroke-width:.8;vector-effect:non-scaling-stroke}
-.isl.sel{stroke:var(--ink);stroke-width:2.2}
+.isl.sel{fill:#E5287A!important;fill-opacity:1!important;stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 6px #E5287A)}
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
 .zoom button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:16px;line-height:1}
 .presets{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px}
@@ -155,6 +165,11 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
 .il button{display:grid;grid-template-columns:1fr auto auto;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:7px 2px;cursor:pointer;font-size:14px}
 .il button:hover{background:var(--bg)}
 .il b{font-variant-numeric:tabular-nums}
+.dups{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;padding:8px 10px;background:var(--panel);border:1px solid var(--accent);border-radius:10px}
+.dups[hidden]{display:none}
+.dups .dl{font-size:13px;color:var(--muted);margin-right:4px}
+.dups button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px}
+.dups button[aria-pressed="true"]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
 .il .neg{color:var(--neg)} .il .pos{color:var(--postxt)}
 </style>
 <div class="mapcol">
@@ -162,6 +177,7 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
     <div class="seg" role="group" aria-label="색 기준" id="modes"></div>
     <div class="search"><input id="q" list="names" placeholder="섬 이름 검색" aria-label="섬 이름 검색"><datalist id="names"></datalist></div>
   </div>
+  <div class="dups" id="dups" hidden role="group" aria-label="같은 이름의 섬"></div>
   <div class="chips" id="chips" role="group" aria-label="교통 편의성 필터"></div>
   <div class="mapbox" id="mapbox" style="margin-top:10px">
     <svg id="map" viewBox="0 0 522 560" role="img" aria-label="대한민국 유인섬 지도"></svg>
@@ -215,13 +231,14 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
 </main>
 
 <script>
-const DOC={url:"https://www.documentaryonbit.or.kr/default/sample/board/sub02.php?com_board_basic=read_form&&com_board_search_code=&com_board_search_value1=&com_board_search_value2=&com_board_page=&&com_board_id=2&&com_board_idx=33",title:"사진 다큐멘터리 〈소멸예보〉",desc:"양경준 작가의 사진 시리즈입니다. 인천의 작은 유인도에 남은 주민 열 명의 일상을 담았고, 한때 초등학교가 있던 섬이 어떻게 비어 가는지 보여 줍니다. 제12회 온빛사진상 우수상 수상작입니다. 사진은 온빛다큐멘터리 갤러리에서 볼 수 있습니다.",label:"온빛 갤러리에서 보기"};
+const DOC={url:"https://www.instagram.com/p/CsOQ1XtJI_I/",title:"사진 다큐멘터리 〈소멸예보〉",desc:"양경준 작가의 사진 시리즈입니다. 인천의 작은 유인도에 남은 주민 열 명의 일상을 담았고, 한때 초등학교가 있던 섬이 어떻게 비어 가는지 보여 줍니다. 제12회 온빛사진상 우수상 수상작이며, 인스타그램에서 #소멸예보를 검색하면 시리즈를 이어서 볼 수 있습니다.",label:"인스타그램에서 보기"};
+const SOM="287201014";
 const $=s=>document.querySelector(s);
 const pct=(v,d=1)=>v==null?"-":(v>0?"+":"")+(v*100).toFixed(d)+"%";
 const pc=(v,d=1)=>v==null?"-":(v*100).toFixed(d)+"%";
 const num=v=>v==null?"-":Number(v).toLocaleString("ko-KR");
 const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
-const GROUPS=[["연륙","#A0CA68"],["비연륙(배 운항)","#9ED2BA"],["비연륙(연도 경유 운항)","#6A9951"],["비연륙(운항 없음)","#41545B"],["노두길(제외)","#B8EADC"]];
+const GROUPS=[["연륙","#6A9951"],["비연륙(배 운항)","#3A9BD0"],["비연륙(연도 경유 운항)","#E0A92B"],["비연륙(운항 없음)","#C8452E"],["노두길(제외)","#B4B8B2"]];
 const GC=Object.fromEntries(GROUPS);
 let focus=null,forceDots=false,lastLevel="";
 let D=[],PROV=null,mode="ch",on=new Set(GROUPS.map(g=>g[0])),sel=null,incOnly=false;
@@ -235,8 +252,8 @@ function mix(a,b,t){const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function hex(c){if(c[0]==="#"&&c.length===7)return c.slice(1);return "B8EADC"}
 function colChange(v){const neg=hex(css("--neg")),neu=hex(css("--neu")),pos=hex(css("--pos"));const t=Math.max(-1,Math.min(1,v/0.08));return t<0?mix(neu,neg,-t):mix(neu,pos,t)}
-function colAge(v){const t=Math.max(0,Math.min(1,(v-0.2)/0.6));return mix("B8EADC","41545B",t)}
-function colGap(g){return mix("f0f2ec","6A9951",g/5)}
+function colAge(v){const t=Math.max(0,Math.min(1,(v-0.2)/0.6));return mix("C9CCC6","D98A1F",t)}
+function colGap(g){return mix("C9CCC6","7A4FA8",g/5)}
 function fill(d){
   if(mode==="ac")return GC[d.ac];
   if(mode==="ch")return d.ch==null?"none":colChange(d.ch);
@@ -290,7 +307,7 @@ function drawIslands(){
   svg.appendChild(g);scaleR()}
 function scaleR(){
   const k=vb.w/svg.getBoundingClientRect().width;
-  document.querySelectorAll("#gi circle").forEach(c=>c.setAttribute("r",((c._d?radius(c._d):c._rad)*k).toFixed(2)));
+  document.querySelectorAll("#gi circle").forEach(c=>{let b=c._d?radius(c._d):c._rad;if(c._d&&sel&&c._d.id===sel.id)b=Math.max(b,8);c.setAttribute("r",(b*k).toFixed(2))});
   document.querySelectorAll("#gi .clt").forEach(t=>{t.setAttribute("font-size",(12*k).toFixed(2))})}
 function setVB(){svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(level()!==lastLevel)drawIslands();else scaleR()}
 function zoomTo(lo0,la0,lo1,la1){
@@ -336,20 +353,31 @@ function buildCtl(){
   const p=$("#presets");
   [["전국",()=>{focus=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY}],["인천 섬",()=>{focus=null;zoomTo(124.55,37.15,126.6,37.95);drawIslands()}],["서해 5도",()=>{focus=null;zoomTo(124.55,37.5,125.9,38.0);drawIslands()}],["남해·전남",()=>{focus=null;zoomTo(125.0,33.9,127.8,35.4);drawIslands()}],["제주",()=>{focus=null;zoomTo(126.0,33.1,127.1,33.75);drawIslands()}]]
    .forEach(([l,f])=>{const b=document.createElement("button");b.textContent=l;b.onclick=f;p.appendChild(b)});
-  const dl=$("#names");[...D].sort((a,b)=>a.nm.localeCompare(b.nm,"ko")).forEach(d=>{const o=document.createElement("option");o.value=d.nm;o.label=d.sd+" "+d.sg;dl.appendChild(o)});
-  $("#q").addEventListener("change",e=>{const v=e.target.value.trim();const cand=D.filter(d=>d.nm===v);if(!cand.length)return;const d=cand.sort((a,b)=>(b.p25||0)-(a.p25||0))[0];pick(d,true)})}
+  const dl=$("#names");[...new Set(D.map(d=>d.nm))].sort((a,b)=>a.localeCompare(b,"ko")).forEach(n=>{const o=document.createElement("option");o.value=n;dl.appendChild(o)});
+  const SH={"서울특별시":"서울","부산광역시":"부산","인천광역시":"인천","울산광역시":"울산","경기도":"경기","충청남도":"충남","전북특별자치도":"전북","전라남도":"전남","경상북도":"경북","경상남도":"경남","제주특별자치도":"제주","강원특별자치도":"강원"};
+  const shortSd=n=>SH[n]||n;
+  function dupBar(v){const bar=$("#dups"),cand=D.filter(d=>d.nm===v);
+    if(cand.length<2){bar.hidden=true;bar.innerHTML="";bar.dataset.name="";return false}
+    if(bar.dataset.name===v&&!bar.hidden)return true;bar.dataset.name=v;
+    cand.sort((a,b)=>(b.p25||0)-(a.p25||0));
+    bar.innerHTML=`<span class="dl">'${v}' 이름의 섬 ${cand.length}곳, 지역을 고르세요</span>`;
+    cand.forEach(d=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");b.textContent=shortSd(d.sd)+" "+d.sg;b.onclick=()=>{bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));pick(d,true)};bar.appendChild(b)});
+    bar.hidden=false;return true}
+  $("#q").addEventListener("input",e=>{dupBar(e.target.value.trim())});
+  $("#q").addEventListener("change",e=>{const v=e.target.value.trim();const cand=D.filter(d=>d.nm===v);if(!cand.length){dupBar("");return}if(dupBar(v))return;pick(cand[0],true)})}
 function legend(){
+  $("#chips").classList.toggle("color",mode==="ac");
   const L=$("#legend");
   if(mode==="ch")L.innerHTML=`<span>인구 변화율</span><span>-8% 이하</span><span class="bar" style="background:linear-gradient(90deg,var(--neg),var(--neu),var(--pos))"></span><span>+8% 이상</span><span>속 빈 점선 원: 인구 비공개</span>`;
-  else if(mode==="ag")L.innerHTML=`<span>고령화율</span><span>20%</span><span class="bar" style="background:linear-gradient(90deg,#B8EADC,#41545B)"></span><span>80%</span><span>속 빈 점선 원: 계산 불가(육지 혼합 등)</span>`;
-  else if(mode==="gap")L.innerHTML=`<span>없는 서비스 수</span><span>0</span><span class="bar" style="background:linear-gradient(90deg,#f0f2ec,#6A9951)"></span><span>5</span>`;
+  else if(mode==="ag")L.innerHTML=`<span>고령화율</span><span>20%</span><span class="bar" style="background:linear-gradient(90deg,#C9CCC6,#D98A1F)"></span><span>80%</span><span>속 빈 점선 원: 계산 불가(육지 혼합 등)</span>`;
+  else if(mode==="gap")L.innerHTML=`<span>없는 서비스 수</span><span>0</span><span class="bar" style="background:linear-gradient(90deg,#C9CCC6,#7A4FA8)"></span><span>5</span>`;
   else L.innerHTML=GROUPS.map(([g,c])=>`<span class="chip" style="cursor:default"><i style="background:${c}"></i>${g}</span>`).join("")}
 
 /* 섬 카드 */
 function fac(label,v,unit="곳"){return `<div class="row"><span>${label}</span>${v===0?'<b class="none">없음</b>':`<b>${num(v)}${unit}</b>`}</div>`}
 function pick(d,zoom){
   sel=d;
-  document.querySelectorAll("#gi circle").forEach(c=>c.classList.toggle("sel",c.dataset.id===d.id));
+  document.querySelectorAll("#gi circle").forEach(c=>{const on=c.dataset.id===d.id;c.classList.toggle("sel",on);if(on)c.parentNode.appendChild(c)});scaleR();
   if(zoom){const w=Math.max(40,vb.w>120?60:vb.w);vb={x:px(d.lo)-w/2,y:py(d.la)-w*560/522/2,w,h:w*560/522};setVB()}
   panel(d);
   if(window.matchMedia("(max-width:900px)").matches)$("#panel").scrollIntoView({behavior:"smooth",block:"start"})}
@@ -381,7 +409,7 @@ function panel(d){
   const gaps=[];if(d.med===0)gaps.push("의료기관 없음");if(d.ph===0)gaps.push("약국 없음");if(d.sch===0)gaps.push("초중고 없음");if(d.fin===0)gaps.push("농협·수협 점포 없음");if(d.biz!=null&&d.biz<10)gaps.push("상권업소 10곳 미만");
   const pol=d.pol1.map(p=>`<span class="badge hot">${p}</span>`).join("");
   const gm=groupMed(d);
-  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>
+  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}<a class="satlink" href="https://www.google.com/maps/@?api=1&map_action=map&center=${d.la},${d.lo}&zoom=${d.ar!=null&&d.ar>5?14:16}&basemap=satellite" target="_blank" rel="noopener noreferrer">위성사진 지도로 자세히 보기 ↗</a>
   <div class="badges"><span class="badge" style="border-color:${GC[d.ac]}">${d.ac}</span><span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
   <div class="sec"><h3>인구 변화 2023→2025</h3>
    <div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div>
@@ -419,6 +447,7 @@ function summary(){
 /* 다큐 */
 function doc(){
   $("#doctitle").textContent=DOC.title;$("#docdesc").textContent=DOC.desc;$("#doclabel").textContent=DOC.label;
+  $("#somap").onclick=()=>{const d=D.find(x=>x.id===SOM);if(!d)return;pickRegion(rkey(d));pick(d,true);$("#mapsec").scrollIntoView({behavior:"smooth",block:"start"})};
   const b=$("#docbtn");
   if(DOC.url){b.href=DOC.url}else{b.removeAttribute("href");b.setAttribute("aria-disabled","true");$("#doclabel").textContent="영상 링크 준비 중"}}
 
