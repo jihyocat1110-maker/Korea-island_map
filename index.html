@@ -524,7 +524,7 @@ function panel(d){
   const gaps=[];if(d.med===0)gaps.push("의료기관 없음");if(d.ph===0)gaps.push("약국 없음");if(d.sch===0)gaps.push("초중고 없음");if(d.fin===0)gaps.push("농협·수협 점포 없음");if(d.biz!=null&&d.biz<10)gaps.push("상권업소 10곳 미만");
   const pol=d.pol1.map(p=>`<span class="badge hot">${p}</span>`).join("");
   const gm=groupMed(d);
-  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}${d.id==="479401003"?`<p class="note" style="margin:8px 0 0">한국섬진흥원 유인섬 현황정보 기준 수치입니다. 경비·관리 등 상주 인력이 포함됐을 가능성이 있어, 주민이 늘었다고 단정할 수 없습니다.</p>`:""}${d.rt?`<div><button class="rtbtn" id="rtbtn" type="button" aria-pressed="false">항로 보기 (야간 모드)</button></div>`:""}
+  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}${d.id==="479401003"?`<p class="note" style="margin:8px 0 0;color:#C8452E">한국섬진흥원 유인섬 현황정보 기준 수치입니다. 경비·관리 등 상주 인력이 포함됐을 가능성이 있어, 주민이 늘었다고 단정할 수 없습니다.</p>`:""}${d.rt?`<div><button class="rtbtn" id="rtbtn" type="button" aria-pressed="false">항로 보기 (야간 모드)</button></div>`:""}
   <div class="badges">${d.ac===NOD?"":`<span class="badge" style="border-color:${GC[d.ac]}">${d.ac}</span>`}<span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
   <div class="sec"><h3>인구 변화 2023→2025</h3>
    <div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div>
