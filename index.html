@@ -81,7 +81,8 @@ table.gt th{color:var(--muted);font-weight:400;font-size:12.5px}
 .plays{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .plays .play{justify-content:center}
 button.play{border:0;cursor:pointer;font-size:inherit}
-.satlink{display:inline-block;margin:8px 0 0;font-size:13.5px}
+.maplinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.satlink{font-size:13.5px}
 .badge2{display:inline-block;margin:6px 0 0;padding:2px 10px;border:1px solid var(--accent);border-radius:999px;font-size:12.5px;color:var(--accent)}
 .play.ghost{background:transparent;color:var(--panel);border:1px solid var(--line)}
 .play[aria-disabled="true"]{opacity:.55;pointer-events:none}
@@ -409,7 +410,7 @@ function panel(d){
   const gaps=[];if(d.med===0)gaps.push("의료기관 없음");if(d.ph===0)gaps.push("약국 없음");if(d.sch===0)gaps.push("초중고 없음");if(d.fin===0)gaps.push("농협·수협 점포 없음");if(d.biz!=null&&d.biz<10)gaps.push("상권업소 10곳 미만");
   const pol=d.pol1.map(p=>`<span class="badge hot">${p}</span>`).join("");
   const gm=groupMed(d);
-  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}<a class="satlink" href="https://www.google.com/maps/@?api=1&map_action=map&center=${d.la},${d.lo}&zoom=${d.ar!=null&&d.ar>5?14:16}&basemap=satellite" target="_blank" rel="noopener noreferrer">위성사진 지도로 자세히 보기 ↗</a>
+  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}<div class="maplinks"><a class="satlink" href="https://map.kakao.com/link/roadview/${d.la},${d.lo}" target="_blank" rel="noopener noreferrer">카카오 로드뷰 ↗</a><a class="satlink" href="https://map.naver.com/p/search/${encodeURIComponent(d.sg+" "+d.nm)}" target="_blank" rel="noopener noreferrer">네이버 지도(거리뷰) ↗</a><a class="satlink" href="https://www.google.com/maps/@?api=1&map_action=map&center=${d.la},${d.lo}&zoom=${d.ar!=null&&d.ar>5?14:16}&basemap=satellite" target="_blank" rel="noopener noreferrer">위성사진 ↗</a></div>
   <div class="badges"><span class="badge" style="border-color:${GC[d.ac]}">${d.ac}</span><span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
   <div class="sec"><h3>인구 변화 2023→2025</h3>
    <div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div>
