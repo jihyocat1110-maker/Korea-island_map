@@ -130,6 +130,10 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 <section id="mapsec" aria-label="섬 지도">
 <style>
 #mapsec{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start}
+.maphint{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(252,252,250,.94);color:var(--ink);border-radius:999px;padding:7px 16px;font-size:14px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2);white-space:nowrap}
+#mapsec:has(#panel .hint0) .maphint{display:block}
+#mapsec:has(#panel .empty){grid-template-columns:minmax(0,1fr)}
+#panel:has(.empty){display:none}
 @media (max-width:900px){#mapsec{grid-template-columns:minmax(0,1fr)}}
 .mapcol{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
@@ -230,12 +234,13 @@ button.play{border:0;cursor:pointer;font-size:inherit}
     <div class="presets" id="presets"></div>
     <div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button></div>
     <div id="tip"></div>
+    <div class="maphint" id="maphint">원이나 섬을 눌러 보세요.</div>
     <div class="rtnote" id="rtnote" hidden>형광 초록 선: 여객선 항로. 기항지를 이은 대략적인 선입니다. 출발 항구는 공개된 좌표를 지도 해안선에 맞춘 위치, 섬은 섬 중심 위치라 실제 선착장과 수백 m~수 km 어긋날 수 있습니다.</div>
   </div>
   <div class="legend" id="legend"></div>
   <p class="hint">처음에는 시군구별로 묶어 보여 줍니다. 원 안의 숫자는 섬의 수이고, 원을 누르면 그 지역의 섬이 하나씩 나타납니다. 확대하면 개별 섬 점(크기는 2025년 인구)으로 바뀝니다.</p>
 </div>
-<aside class="card sticky" id="panel" aria-live="polite"><div class="empty">원이나 섬을 눌러 보세요.</div></aside>
+<aside class="card sticky" id="panel" aria-live="polite"><div class="empty hint0"></div></aside>
 </section>
 </div>
 <div class="page" id="p-nat" role="tabpanel" hidden>
@@ -298,7 +303,7 @@ const K=100,LON0=124.5,LAT0=38.7,CX=Math.cos(36*Math.PI/180);
 const px=lo=>(lo-LON0)*CX*K, py=la=>(LAT0-la)*K;
 const VB0={x:0,y:0,w:522,h:560}; let vb={...VB0};
 const svg=$("#map");
-const EMPTY='<div class="empty">원이나 섬을 눌러 보세요.</div>',BLANK='<div class="empty">&nbsp;</div>';
+const EMPTY='<div class="empty hint0"></div>',BLANK='<div class="empty"></div>';
 
 function mix(a,b,t){const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\w\w/g).map(h=>parseInt(h,16));return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -612,6 +617,7 @@ function go(k,push){if(!P[k])k="map";for(const x in P){document.getElementById(P
 document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===k));
 if(push)try{history.replaceState(null,"","#"+k)}catch(e){}
 if(k!=="map"){window.scrollTo(0,0);clearRoutes();focus=null;sel=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY}}
+$("#mapbox").addEventListener("pointerdown",()=>{const p=$("#panel");if(p.querySelector(".hint0"))p.innerHTML=BLANK});
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.p,true)));
 go((location.hash||"").slice(1),false)})();
 </script>
