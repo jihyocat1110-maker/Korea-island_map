@@ -297,6 +297,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 <p class="lede" style="margin-top:4px">2차 분석입니다. 2025년 교통 편의성(육지와의 연결 여부와 배편)을 기준으로 섬을 나누어 비교했습니다.</p>
 <div class="pgrid">
   <div class="card"><h3>교통 편의성별 비교</h3><div class="scroll" id="f2"></div></div>
+  <div class="card" style="grid-column:1/-1"><h3>비연륙 섬의 생활 시설 변화 (2023→2025)</h3><p class="vh" id="v5h"></p><div class="scroll" id="v5"></div><p class="note" id="v5n"></p></div>
 </div>
 </div>
 
@@ -318,6 +319,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 <li>인구는 한국섬진흥원 유인섬 현황정보(2023~2025)의 총인구입니다. 비공개(*)인 섬은 변화율 계산에서 뺐고, 지도에서는 속 빈 점으로 표시합니다.</li>
 <li>시설, 면적, 정책 지원 대상은 2025년 유인섬 현황조사 기준입니다. 서비스 공백은 의료기관, 약국, 초중고, 농협·수협 점포가 없거나 상권업소가 10곳 미만인 항목의 개수입니다.</li>
 <li>고령화율(65세 이상)과 청년비율(19~34세)은 법정동(리) 단위 연말 주민등록 인구로 계산했습니다. 같은 리에 섬이 여럿이면 같은 값을 공유하고, 육지가 섞인 곳은 제외했습니다. 군부대 인구가 주민등록에 잡히는 섬은 값이 낮게 나올 수 있습니다.</li>
+<li>육지 연결 여부 분석의 시설 변화 표는 비연륙·노두길 섬 중 2023~2025년 세 해 모두 해당하는 368곳(같은 섬 코드)만 비교한 값입니다. 연도별 대상 섬이 달라 전체 합계(372→377→391곳)와는 다릅니다.</li>
 <li>교통 편의성은 2025년 기준으로 나눴습니다. 물때 걷는 길로만 이어지는 섬 8곳은 교통 편의성 비교에서 제외했고, 2025년 운항 항목에는 행정선이 포함됩니다.</li>
 <li>인천 섬의 결항률은 한국해운조합 연안해운 통계연보(2024~2026년판, 각각 2023·2024·2025년 12월 말 기준)의 항로별 결항횟수를 운항횟수와 결항횟수의 합으로 나눈 값입니다. 기항지 섬은 해당 항로 전체 값입니다. 2025년 표에서 선수-주문(살곶이) 줄은 칸이 밀려 있어 운항·결항횟수를 읽을 수 없고 인천 합계에도 들어 있지 않아서, 주문·볼음·아차도는 세 해 모두 선수-주문(느리)만으로 계산했습니다. 인천-굴업은 2024년부터 집계되어 있습니다.</li>
 </ul>
@@ -327,6 +329,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 <script>
 const DOC={url:"https://www.instagram.com/p/CsOQ1XtJI_I/",title:"사진 다큐멘터리 〈소멸예보〉",desc:"양경준 작가의 사진 다큐멘터리 시리즈입니다.\n인천의 작은 유인도에 남은 주민 열 명의 일상을 담았고, 한때 초등학교가 있던 섬이 어떻게 비어 가는지 보여\u00a0줍니다.",label:"인스타그램에서 보기"};
 const SOM="287201014";
+const FAC=[["교통","여객선/유도선 운항",283,288,299],["교통","여객선/유도선 운항(연도된 섬에 여객선 운항)",10,14,14],["교통","여객선/유도선 미운항",75,66,55],["행정·치안·소방","읍면동사무소",33,33,33],["행정·치안·소방","경찰서",1,1,1],["행정·치안·소방","파출소",0,36,35],["행정·치안·소방","지구대",35,0,0],["행정·치안·소방","치안센터",70,70,68],["행정·치안·소방","해경파출소",9,9,9],["행정·치안·소방","해경출장소",38,38,31],["행정·치안·소방","소방서",0,0,2],["행정·치안·소방","119안전센터",2,2,2],["행정·치안·소방","119지역대",21,22,19],["우편·금융·유통","우체국",44,47,47],["우편·금융·유통","농협은행",2,2,2],["우편·금융·유통","농축협",36,36,36],["우편·금융·유통","하나로마트",35,35,35],["의료·보건","병원",3,2,2],["의료·보건","치과병원",0,0,3],["의료·보건","의원",10,11,11],["의료·보건","치과의원",5,5,3],["의료·보건","한의원",7,7,8],["의료·보건","보건의료원",1,1,1],["의료·보건","보건지소",42,42,40],["의료·보건","보건진료소",107,107,109],["의료·보건","약국",14,14,14],["교육·보육","어린이집",30,26,26],["교육·보육","유치원",53,47,45],["교육·보육","초등학교",67,64,59],["교육·보육","중학교",30,30,29],["교육·보육","고등학교",13,13,13]];
 const $=s=>document.querySelector(s);
 const pct=(v,d=1)=>v==null?"-":(v>0?"+":"")+(v*100).toFixed(d)+"%";
 const pc=(v,d=1)=>v==null?"-":(v*100).toFixed(d)+"%";
@@ -696,7 +699,7 @@ function summary(){
   vizNat(A,aged);
   const rows=GROUPS.slice(0,4).map(([g,c])=>{const a=A.filter(d=>d.ac===g);return `<tr><td><span class="chip" style="cursor:default;padding:1px 8px"><i style="background:${c}"></i>${g}</span></td><td>${a.length}</td><td>${pct(med(a.map(d=>d.ch)))}</td><td>${pc(dec(a),0)}</td></tr>`}).join("");
   $("#f2").innerHTML=`<table class="gt"><thead><tr><th>그룹</th><th>섬 수</th><th>변화율 중앙값</th><th>감소 섬</th></tr></thead><tbody>${rows}</tbody></table><p class="note">육지와 이어진 섬과 배가 직접 다니는 섬의 중앙값은 거의 같고, 배가 다니지 않는 섬이 더 크게 줄었습니다. 표본이 작은 그룹은 해석에 주의하세요.</p>`;
-  vizInc();}
+  vizInc();vizFac();}
 
 /* 섬 분석 시각화 */
 function histo(vals,edges,labels,colors,unit){
@@ -723,6 +726,19 @@ function vizNat(A,aged){
   $("#v3h").innerHTML=`전국 ${D.length}개 섬 중 <b>${D.filter(d=>d.med===0).length}곳</b>은 의료기관이, <b>${D.filter(d=>d.sch===0).length}곳</b>은 초중고가, <b>${D.filter(d=>d.fin===0).length}곳</b>은 농협·수협 점포가 없습니다.`;
   $("#v3").innerHTML=`<div class="lg"><span><i style="background:#41545B"></i>전국 ${D.length}곳</span><span><i style="background:#6A9951"></i>인천 ${I.length}곳</span></div>`+rowsS.map(([l,f])=>`<div>${bar(l,D.filter(f).length,D.length,"#41545B")}${bar("└ 인천",I.filter(f).length,I.length,"#6A9951")}</div>`).join("");
   $("#v3n").textContent="막대는 해당 시설이 하나도 없는 섬의 비율입니다. 연륙섬처럼 육지 시설을 쓸 수 있는 섬도 섞여 있어 직접 비교에는 주의하세요.";
+}
+function vizFac(){
+  const g=new Map();FAC.forEach(r=>{if(!g.has(r[0]))g.set(r[0],[]);g.get(r[0]).push(r)});
+  const fd=v=>v===0?'<span style="color:var(--muted)">0</span>':`<span style="color:${v<0?"var(--dec-txt)":"var(--inc-txt)"}">${v>0?"+":""}${v}</span>`;
+  const T=n=>FAC.find(r=>r[1]===n);
+  const sch=["초등학교","중학교","고등학교"].map(T),kg=["어린이집","유치원"].map(T);
+  const sum=(a,i)=>a.reduce((s,r)=>s+r[i],0);
+  $("#v5h").innerHTML=`3개 연도 모두 비연륙인 섬 368곳만 비교하면, 초중고는 <b>${sum(sch,2)}곳 → ${sum(sch,4)}곳</b>, 어린이집·유치원은 <b>${sum(kg,2)}곳 → ${sum(kg,4)}곳</b>으로 줄었고, 여객선이 닿지 않는 섬은 <b>${T("여객선/유도선 미운항")[2]}곳 → ${T("여객선/유도선 미운항")[4]}곳</b>으로 줄었습니다.`;
+  let h='<table class="gt"><thead><tr><th>항목</th><th>2023</th><th>2024</th><th>2025</th><th>2025−2023</th></tr></thead><tbody>';
+  g.forEach((a,k)=>{h+=`<tr><td colspan="5" style="text-align:left;color:var(--muted);padding-top:10px">${k}</td></tr>`;
+    a.forEach(r=>{h+=`<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${fd(r[4]-r[2])}</td></tr>`})});
+  $("#v5").innerHTML=h+"</tbody></table>";
+  $("#v5n").textContent="한국섬진흥원 유인섬 현황정보(2023~2025)에서 비연륙·노두길 섬만 뽑아, 세 해 모두 해당하는 같은 섬 368곳으로 비교했습니다. 시설 수는 원표에 등록된 개수라 운영일·인력·폐쇄 사유는 알 수 없습니다. 2023년 지구대 35곳이 2024년부터 파출소로 집계되어 두 항목은 합쳐서 봐야 합니다. 세 해 모두 0인 항목은 뺐습니다.";
 }
 function vizInc(){
   const g=new Map();
