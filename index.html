@@ -12,7 +12,10 @@
 :root{
   --bg:#f5f5f2; --panel:#fcfcfa; --ink:#41545B; --muted:#4A696C; --line:#9ED2BA;
   --sea:#4A696C; --land:#fcfcfa; --landline:#9ED2BA; --accent:#4A696C;
-  --neg:#41545B; --neu:#e8ece6; --pos:#A0CA68; --postxt:#5d8a45; --warn:#41545B;
+  --neg:#41545B; --neu:#E9E9E4; --pos:#A0CA68; --postxt:#5d8a45; --warn:#B24E27;
+  --dec:#C0582F; --dec-txt:#B24E27; --inc:#9DBCC4; --inc-txt:#3F7280;
+  --ac-land:#6A9951; --ac-ship:#3A9BD0; --ac-bridge:#E0A92B; --ac-none:#C8452E; --ac-nod:#B4B8B2;
+  --age0:#C9CCC6; --age1:#D98A1F; --gap0:#C9CCC6; --gap1:#7A4FA8; --tabh:48px;
   --f-display:"Pretendard",system-ui,-apple-system,"Segoe UI",sans-serif; --f-body:"Pretendard",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
@@ -44,6 +47,7 @@ button,select,input{font:inherit;color:inherit}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .stat b{display:block;font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
 .stat span{font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){.stat:last-child:nth-child(odd){grid-column:1/-1}}
 </style>
 <h1>섬소멸 지도</h1>
 <div class="why">
@@ -54,7 +58,7 @@ button,select,input{font:inherit;color:inherit}
 
 <nav class="wrap" id="tabs" role="tablist" aria-label="페이지">
 <style>
-#tabs{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px;padding-bottom:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;padding-top:4px;padding-bottom:4px;border-bottom:1px solid var(--line);margin-bottom:16px;position:sticky;top:0;z-index:20;background:var(--bg)}
 #tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:400;color:var(--muted);cursor:pointer;font-size:15px}
 #tabs button[aria-selected="true"]{color:var(--ink);font-weight:400;border-bottom-color:var(--accent)}
 .page[hidden]{display:none}
@@ -81,6 +85,8 @@ button,select,input{font:inherit;color:inherit}
 .gb .t i{display:block;height:100%;border-radius:4px}
 .gb .r b{text-align:right;color:var(--ink);font-weight:400;font-variant-numeric:tabular-nums}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px}
+.pgrid.vz{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.pgrid.vz{grid-template-columns:minmax(0,1fr)}}
 .pgrid .card h3{font-size:18px;margin-bottom:8px}
 .pgrid p{margin:6px 0}
 table.gt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
@@ -132,8 +138,6 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 #mapsec{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;align-items:start}
 .maphint{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(252,252,250,.94);color:var(--ink);border-radius:999px;padding:7px 16px;font-size:14px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2);white-space:nowrap}
 #mapsec:has(#panel .hint0) .maphint{display:block}
-#mapsec:has(#panel .empty){grid-template-columns:minmax(0,1fr)}
-#panel:has(.empty){display:none}
 @media (max-width:900px){#mapsec{grid-template-columns:minmax(0,1fr)}}
 .mapcol{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
@@ -141,10 +145,14 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 .seg button{border:0;background:transparent;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-#chips:not(.color) .chip i{display:none}
+.chip{border:1.5px solid var(--cc,var(--line));background:transparent;border-radius:999px;padding:3px 11px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="true"]{background:var(--cc);color:var(--ct,#fff)}
+.chipbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:2px}
+.chiplab{font-size:12.5px;color:var(--muted)}
+.chipn{font-size:12.5px;color:var(--muted)}
+.clr{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 10px;font-size:12.5px;cursor:pointer}
+.clr[hidden]{display:none}
 .search{display:flex;gap:6px;flex:1;min-width:180px}
 .search input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px}
 .mapbox{position:relative;border-radius:10px;overflow:hidden;background:var(--sea);border:1px solid var(--line);touch-action:none}
@@ -158,12 +166,16 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 .zoom button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:16px;line-height:1}
 .presets{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px}
 .presets button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12.5px;text-align:left}
-#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12.5px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;z-index:3}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12.5px;line-height:1.45;padding:6px 10px;border-radius:8px;max-width:250px;display:none;z-index:3}
+#tip .tn{display:block;font-size:14px}
+#tip small{display:block;margin-top:3px;font-size:11px;opacity:.7}
+.isl:focus-visible,.clu:focus-visible{outline:none;stroke:#fff;stroke-width:3}
+.isl.hl{stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 5px #fff)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:8px}
 .bar{height:10px;width:150px;border-radius:5px}
 .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
-@media (min-width:901px){.card.sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+@media (min-width:901px){.card.sticky{position:sticky;top:calc(var(--tabh) + 12px);max-height:calc(100vh - var(--tabh) - 24px);overflow:auto}}
 .card h2{font-size:22px;font-weight:400}
 .sub{color:var(--muted);font-size:13.5px;margin:2px 0 8px}
 .badges{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 12px}
@@ -172,7 +184,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 .sec{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
 .sec h3{font-family:var(--f-body);font-size:13px;font-weight:400;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
 .big{font-family:var(--f-display);font-size:30px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.1}
-.big.neg{color:var(--neg)} .big.pos{color:var(--postxt)}
+.big.neg{color:var(--dec-txt)} .big.pos{color:var(--inc-txt)}
 .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
 .row span:first-child{color:var(--muted)}
 .row b{font-variant-numeric:tabular-nums}
@@ -193,7 +205,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 .clt{pointer-events:none;font-weight:400;text-anchor:middle;dominant-baseline:central;fill:var(--ink);stroke:var(--panel);stroke-width:3px;paint-order:stroke;stroke-linejoin:round;font-family:var(--f-body)}
 .cll{pointer-events:none;text-anchor:middle;fill:var(--ink);font-family:var(--f-body);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
 .back{border:1px solid var(--line);background:transparent;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px;margin-bottom:8px}
-.il{display:flex;flex-direction:column;margin-top:6px}
+.il{display:flex;flex-direction:column;margin-top:6px;max-height:min(46vh,380px);overflow:auto}
 .il button{display:grid;grid-template-columns:1fr auto auto;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:7px 2px;cursor:pointer;font-size:14px}
 .il button:hover{background:var(--bg)}
 .il b{font-variant-numeric:tabular-nums}
@@ -219,7 +231,33 @@ button.play{border:0;cursor:pointer;font-size:inherit}
 .rtlab{fill:#d9ffd3;stroke:#04070b;stroke-width:3px;vector-effect:non-scaling-stroke;paint-order:stroke;stroke-linejoin:round;font-family:var(--f-body);pointer-events:none}
 .rtnote{position:absolute;left:10px;bottom:10px;max-width:70%;font-size:12px;color:#bfffb5;background:rgba(4,7,11,.82);border:1px solid #39ff14;border-radius:8px;padding:5px 9px}
 .rtnote[hidden]{display:none}
-.il .neg{color:var(--neg)} .il .pos{color:var(--postxt)}
+.il .neg{color:var(--dec-txt)} .il .pos{color:var(--inc-txt)}
+.il button.hl{background:var(--bg)}
+.il button.off{opacity:.35;pointer-events:none}
+.sumline{margin:6px 0 8px;font-size:14px;line-height:1.6}
+.cmp{margin:8px 0}.cmp .cl{font-size:13px;margin-bottom:2px}
+.cb{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin:1px 0}
+.cb .t{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}.cb .t i{display:block;height:100%;border-radius:4px}
+.cb b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.sortbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
+.sortbar .seg button{font-size:12.5px;padding:4px 9px}
+.more{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px;cursor:pointer;font-size:13px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 4px}
+.kpi small{display:block;font-size:12px;color:var(--muted)}
+.kpi .big{font-size:21px}
+.spark{display:block;width:84px;height:26px;margin-top:2px}
+.cmpsent{font-size:13.5px;margin:6px 0 0}
+.chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ck{display:flex;gap:5px;align-items:flex-start;font-size:12.5px;line-height:1.35;border-radius:6px;padding:4px 6px;background:var(--bg)}
+.ck.miss{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.ck .ic{font-size:12px}
+.vh0{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.strip{width:100%;height:30px;display:block}
+.sl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.det{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+.det summary{cursor:pointer;font-size:13.5px;color:var(--muted);padding:4px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.natp .sub{margin-bottom:8px}
 </style>
 <div class="mapcol">
   <div class="ctl">
@@ -227,7 +265,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
     <div class="search"><input id="q" list="names" placeholder="섬 이름 검색" aria-label="섬 이름 검색"><datalist id="names"></datalist></div>
   </div>
   <div class="dups" id="dups" hidden role="group" aria-label="같은 이름의 섬"></div>
-  <div class="chips" id="chips" role="group" aria-label="교통 편의성 필터"></div>
+  <div class="chipbar"><span class="chiplab">그 그룹만 보기</span><div class="chips" id="chips" role="group" aria-label="교통 편의성 그룹만 보기"></div><button type="button" class="clr" id="chipclr" hidden>필터 해제</button><span class="chipn" id="chipn" aria-live="polite"></span></div>
   <div class="achint" id="achint" hidden><b>육지와 연결</b>: 다리나 둑으로 육지와 이어진 섬 · <b>배로 직접 이동</b>: 그 섬에 여객선이 직접 닿음 · <b>다리 건너 이웃 섬 항구 이용</b>: 그 섬에는 배가 안 닿지만, 다리로 이어진 옆 섬 항구에서 배를 탐 · <b>배편 없음</b>: 육지와도 안 이어져 있고 여객선도 없음</div>
   <div class="mapbox" id="mapbox" style="margin-top:10px">
     <svg id="map" viewBox="0 0 522 560" role="img" aria-label="대한민국 유인섬 지도"></svg>
@@ -251,7 +289,7 @@ button.play{border:0;cursor:pointer;font-size:inherit}
   <div class="card"><h3>섬 인구는 2년 사이 어떻게 달라졌나</h3><p class="vh" id="v1h"></p><div id="v1"></div><p class="note" id="v1n"></p></div>
   <div class="card"><h3>섬 주민의 나이 구성</h3><p class="vh" id="v2h"></p><div id="v2"></div><p class="note" id="v2n"></p></div>
   <div class="card"><h3>생활 서비스가 없는 섬</h3><p class="vh" id="v3h"></p><div id="v3"></div><p class="note" id="v3n"></p></div>
-  <div class="card" style="grid-column:1/-1"><h3>인천 항로 결항률</h3><p class="vh" id="v4h"></p><div id="v4"></div><p class="note" id="v4n"></p></div>
+  <div class="card"><h3>인천 항로 결항률</h3><p class="vh" id="v4h"></p><div id="v4"></div><p class="note" id="v4n"></p></div>
 </div>
 </div>
 <div class="page" id="p-con" role="tabpanel" hidden>
@@ -294,11 +332,12 @@ const pct=(v,d=1)=>v==null?"-":(v>0?"+":"")+(v*100).toFixed(d)+"%";
 const pc=(v,d=1)=>v==null?"-":(v*100).toFixed(d)+"%";
 const num=v=>v==null?"-":Number(v).toLocaleString("ko-KR");
 const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const NOD="물때 걷는 길(제외)";
-const GROUPS=[["육지와 연결","#6A9951"],["배로 직접 이동","#3A9BD0"],["다리 건너 이웃 섬 항구 이용","#E0A92B"],["배편 없음","#C8452E"],["물때 걷는 길(제외)","#B4B8B2"]];
+const GROUPS=[["육지와 연결",css("--ac-land")],["배로 직접 이동",css("--ac-ship")],["다리 건너 이웃 섬 항구 이용",css("--ac-bridge")],["배편 없음",css("--ac-none")],["물때 걷는 길(제외)",css("--ac-nod")]];
 const GC=Object.fromEntries(GROUPS);
 let focus=null,forceDots=false,lastLevel="";
-let D=[],PROV=null,mode="ch",on=new Set(GROUPS.map(g=>g[0])),sel=null,incOnly=false;
+let D=[],PROV=null,mode="ch",only=new Set(),sel=null,incOnly=false;
 const K=100,LON0=124.5,LAT0=38.7,CX=Math.cos(36*Math.PI/180);
 const px=lo=>(lo-LON0)*CX*K, py=la=>(LAT0-la)*K;
 const VB0={x:0,y:0,w:522,h:560}; let vb={...VB0};
@@ -306,17 +345,16 @@ const svg=$("#map");
 const EMPTY='<div class="empty hint0"></div>',BLANK='<div class="empty"></div>';
 
 function mix(a,b,t){const A=a.match(/\w\w/g).map(h=>parseInt(h,16)),B=b.match(/\w\w/g).map(h=>parseInt(h,16));return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
-const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function hex(c){if(c[0]==="#"&&c.length===7)return c.slice(1);return "B8EADC"}
-function colChange(v){const neg=hex(css("--neg")),neu=hex(css("--neu")),pos=hex(css("--pos"));const t=Math.max(-1,Math.min(1,v/0.08));return t<0?mix(neu,neg,-t):mix(neu,pos,t)}
-function colAge(v){const t=Math.max(0,Math.min(1,(v-0.2)/0.6));return mix("C9CCC6","D98A1F",t)}
-function colGap(g){return mix("C9CCC6","7A4FA8",g/5)}
+function colChange(v){const neg=hex(css("--dec")),neu=hex(css("--neu")),pos=hex(css("--inc"));const t=Math.max(-1,Math.min(1,v/0.08));return t<0?mix(neu,neg,-t):mix(neu,pos,t)}
+function colAge(v){const t=Math.max(0,Math.min(1,(v-0.2)/0.6));return mix(hex(css("--age0")),hex(css("--age1")),t)}
+function colGap(g){return mix(hex(css("--gap0")),hex(css("--gap1")),g/5)}
 function fill(d){
   if(mode==="ac")return GC[d.ac];
   if(mode==="ch")return d.ch==null?"none":colChange(d.ch);
   if(mode==="ag")return d.ag==null?"none":colAge(d.ag);
   return colGap(d.gap)}
-function visible(d){return on.has(d.ac)&&(!incOnly||d.inc)}
+function visible(d){return (only.size===0||only.has(d.ac))&&(!incOnly||d.inc)}
 
 function drawProv(){
   const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.id="gp";
@@ -344,7 +382,7 @@ function drawClusters(){
   regions().sort((a,b)=>b.n-a.n).forEach(r=>{
     const c=document.createElementNS("http://www.w3.org/2000/svg","circle");
     c.setAttribute("cx",px(r.lo).toFixed(2));c.setAttribute("cy",py(r.la).toFixed(2));
-    c.setAttribute("fill",cfill(r));c.setAttribute("class","clu");c._r=r;c._rad=7+Math.sqrt(r.n)*3.6;g.appendChild(c);
+    c.setAttribute("fill",cfill(r));c.setAttribute("class","clu");c.setAttribute("tabindex","0");c.setAttribute("role","button");c.setAttribute("aria-label",r.k+" 섬 "+r.n+"곳");c._r=r;c._rad=7+Math.sqrt(r.n)*3.6;g.appendChild(c);
     const t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",px(r.lo).toFixed(2));t.setAttribute("y",py(r.la).toFixed(2));t.setAttribute("class","clt");t.textContent=r.n;t._c=c;g.appendChild(t)});
   svg.appendChild(g);const rr=$("#gr");if(rr)svg.appendChild(rr)}
 function drawIslands(){
@@ -360,11 +398,11 @@ function drawIslands(){
     const f=fill(d);
     if(f==="none"){c.setAttribute("fill","none");c.setAttribute("stroke",css("--muted"));c.setAttribute("stroke-dasharray","2 2")}
     else c.setAttribute("fill",f);
-    c.setAttribute("class","isl"+(vis?"":" dim")+(vis&&sel&&sel.id===d.id?" sel":""));c._d=d;c.dataset.id=d.id;
+    c.setAttribute("class","isl"+(vis?"":" dim")+(vis&&sel&&sel.id===d.id?" sel":""));c._d=d;c.dataset.id=d.id;if(vis){c.setAttribute("tabindex","0");c.setAttribute("role","button");c.setAttribute("aria-label",d.nm+", "+d.sd+" "+d.sg)}
     g.appendChild(c)});
   svg.appendChild(g);const rr=$("#gr");if(rr)svg.appendChild(rr);scaleR()}
 function scaleR(){
-  const k=vb.w/svg.getBoundingClientRect().width;
+  const wd=svg.getBoundingClientRect().width;if(!wd)return;const k=vb.w/wd;
   document.querySelectorAll("#gi circle").forEach(c=>{let b=c._d?radius(c._d):c._rad;if(c._d&&sel&&c._d.id===sel.id)b=Math.max(b,8);c.setAttribute("r",(b*k).toFixed(2))});
   document.querySelectorAll("#gi .clt").forEach(t=>{t.setAttribute("font-size",(12*k).toFixed(2))});
   document.querySelectorAll("#gr .rtnode").forEach(c=>c.setAttribute("r",(4.5*k).toFixed(2)));
@@ -380,6 +418,24 @@ function zoomBy(f,cx,cy){
   vb={x:fx-(fx-vb.x)*r,y:fy-(fy-vb.y)*r,w:nw,h:nh};
   vb.x=Math.max(-20,Math.min(542-vb.w,vb.x));vb.y=Math.max(-20,Math.min(580-vb.h,vb.y));setVB()}
 function toSvg(e){const r=svg.getBoundingClientRect();return [vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h]}
+
+/* 툴팁·강조 */
+const gaps4=d=>{const g=[];if(d.med===0)g.push("의료기관");if(d.ph===0)g.push("약국");if(d.sch===0)g.push("초중고");if(d.fin===0)g.push("농협·수협 점포");return g};
+function tipHTML(t){
+  if(t._r){const r=t._r;return `<span class="tn">${r.k}</span>섬 ${r.n}곳${r.ch!=null?" · 변화율 중앙값 "+pct(r.ch):""}<small>클릭해서 자세히</small>`}
+  const d=t._d,g=gaps4(d);
+  return `<span class="tn">${d.nm}</span>2025년 ${d.p25==null?"인구 비공개":num(d.p25)+"명"} · 변화율 ${d.ch==null?"계산 불가":pct(d.ch)}<br>${g.length?"없는 핵심 서비스: "+g.join("·"):"핵심 서비스 모두 있음"}<small>클릭해서 자세히</small>`}
+function showTipFor(t,cx,cy){const tip=$("#tip"),b=$("#mapbox").getBoundingClientRect();
+  tip.innerHTML=tipHTML(t);tip.style.display="block";
+  const w=tip.offsetWidth,h=tip.offsetHeight;let x=cx-b.left+12,y=cy-b.top+14;
+  x=Math.max(4,Math.min(x,b.width-w-4));if(y+h>b.height-4)y=cy-b.top-h-14;
+  tip.style.left=x+"px";tip.style.top=Math.max(4,y)+"px"}
+function hideTip(){$("#tip").style.display="none"}
+function hlRow(id){document.querySelectorAll(".il button.hl").forEach(b=>b.classList.remove("hl"));if(id){const b=document.querySelector('.il button[data-id="'+id+'"]');if(b)b.classList.add("hl")}}
+function hlDot(id){document.querySelectorAll("#gi .isl.hl").forEach(c=>c.classList.remove("hl"));if(id){const c=document.querySelector('#gi .isl[data-id="'+id+'"]');if(c){c.classList.add("hl");c.parentNode.appendChild(c)}}}
+svg.addEventListener("focusin",e=>{const t=e.target;if(t._d||t._r){const r=t.getBoundingClientRect();showTipFor(t,r.left+r.width/2,r.top+r.height/2)}});
+svg.addEventListener("focusout",hideTip);
+svg.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target;if(t._d){e.preventDefault();pick(t._d)}else if(t._r){e.preventDefault();pickRegion(t._r.k)}});
 
 /* 드래그, 휠, 클릭 */
 let drag=null,moved=false;
@@ -401,14 +457,9 @@ svg.addEventListener("pointermove",e=>{
     if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.classList.add("drag");$("#tip").style.display="none"}
     if(moved){vb.x=drag.vx-dx/r.width*vb.w;vb.y=drag.vy-dy/r.height*vb.h;svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
     return}
-  const t=e.target;const tip=$("#tip");
-  if(t.classList&&t.classList.contains("clu")){const r=t._r,b=$("#mapbox").getBoundingClientRect();
-    tip.textContent=r.k+" · 섬 "+r.n+"곳"+(r.ch!=null?" · 변화율 중앙값 "+pct(r.ch):"");
-    tip.style.display="block";tip.style.left=Math.min(e.clientX-b.left+12,b.width-230)+"px";tip.style.top=(e.clientY-b.top+14)+"px"}
-  else if(t.classList&&t.classList.contains("isl")){const d=t._d,b=$("#mapbox").getBoundingClientRect();
-    tip.textContent=d.nm+" · "+(d.p25==null?"인구 비공개":num(d.p25)+"명")+(d.ch!=null?" · "+pct(d.ch):"");
-    tip.style.display="block";tip.style.left=Math.min(e.clientX-b.left+12,b.width-170)+"px";tip.style.top=(e.clientY-b.top+14)+"px"}
-  else tip.style.display="none"});
+  const t=e.target;
+  if(t.classList&&(t.classList.contains("clu")||t.classList.contains("isl"))){showTipFor(t,e.clientX,e.clientY);hlRow(t._d?t._d.id:null)}
+  else{hideTip();hlRow(null)}});
 svg.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){drag=null;svg.classList.remove("drag")}});
 svg.addEventListener("pointerup",e=>{
   ptrs.delete(e.pointerId);
@@ -435,9 +486,16 @@ window.addEventListener("resize",scaleR);
 const MODES=[["ch","인구 변화율"],["ag","고령화율"],["ac","교통 편의성"],["gap","서비스 공백"]];
 function buildCtl(){
   const m=$("#modes");MODES.forEach(([k,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("aria-pressed",k===mode);b.onclick=()=>{mode=k;m.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawIslands();legend()};m.appendChild(b)});
-  const c=$("#chips");GROUPS.filter(g=>g[0]!==NOD).forEach(([g,col])=>{const b=document.createElement("button");b.className="chip";b.setAttribute("aria-pressed","true");b.innerHTML=`<i style="background:${col}"></i>${g}`;b.onclick=()=>{on.has(g)?on.delete(g):on.add(g);b.setAttribute("aria-pressed",on.has(g));drawIslands()};c.appendChild(b)});
+  const c=$("#chips"),chipBtns=[];
+  const lum=h=>{const v=[0,2,4].map(i=>parseInt(h.slice(1+i,3+i),16)/255).map(u=>u<=.03928?u/12.92:Math.pow((u+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+  const txtOn=h=>{const L=lum(h);return 1.05/(L+.05)>=(L+.05)/(lum("#41545B")+.05)?"#fff":"#41545B"};
+  function chipUpdate(){chipBtns.forEach(([g,b])=>b.setAttribute("aria-pressed",only.has(g)));const n=D.filter(visible).length;
+    $("#chipn").textContent=only.size?`${n}곳 표시 중 · 전체 ${D.length}곳`:`전체 ${D.length}곳 표시 중`;$("#chipclr").hidden=!only.size}
+  const after=()=>{chipUpdate();drawIslands();if(focus&&!sel)regionPanel(focus)};
+  GROUPS.filter(g=>g[0]!==NOD).forEach(([g,col])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.style.setProperty("--cc",col);b.style.setProperty("--ct",txtOn(col));b.setAttribute("aria-pressed","false");b.textContent=g;b.onclick=()=>{only.has(g)?only.delete(g):only.add(g);after()};c.appendChild(b);chipBtns.push([g,b])});
+  $("#chipclr").onclick=()=>{only.clear();after()};chipUpdate();
   const p=$("#presets");
-  [["전국",()=>{clearRoutes();focus=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=BLANK}],["인천 섬",()=>{focus=null;zoomTo(124.55,37.15,126.6,37.95);drawIslands()}],["서해 5도",()=>{focus=null;zoomTo(124.55,37.5,125.9,38.0);drawIslands()}],["남해·전남",()=>{focus=null;zoomTo(125.0,33.9,127.8,35.4);drawIslands()}],["제주",()=>{focus=null;zoomTo(126.0,33.1,127.1,33.75);drawIslands()}]]
+  [["전국",()=>{clearRoutes();focus=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=natPanel()}],["인천 섬",()=>{focus=null;zoomTo(124.55,37.15,126.6,37.95);drawIslands()}],["서해 5도",()=>{focus=null;zoomTo(124.55,37.5,125.9,38.0);drawIslands()}],["남해·전남",()=>{focus=null;zoomTo(125.0,33.9,127.8,35.4);drawIslands()}],["제주",()=>{focus=null;zoomTo(126.0,33.1,127.1,33.75);drawIslands()}]]
    .forEach(([l,f])=>{const b=document.createElement("button");b.textContent=l;b.onclick=f;p.appendChild(b)});
   const dl=$("#names");[...new Set(D.map(d=>d.nm))].sort((a,b)=>a.localeCompare(b,"ko")).forEach(n=>{const o=document.createElement("option");o.value=n;dl.appendChild(o)});
   const SH={"서울특별시":"서울","부산광역시":"부산","인천광역시":"인천","울산광역시":"울산","경기도":"경기","충청남도":"충남","전북특별자치도":"전북","전라남도":"전남","경상북도":"경북","경상남도":"경남","제주특별자치도":"제주","강원특별자치도":"강원"};
@@ -454,9 +512,9 @@ function buildCtl(){
 function legend(){
   $("#chips").classList.toggle("color",mode==="ac");$("#achint").hidden=mode!=="ac";
   const L=$("#legend");
-  if(mode==="ch")L.innerHTML=`<span>인구 변화율</span><span>-8% 이하</span><span class="bar" style="background:linear-gradient(90deg,var(--neg),var(--neu),var(--pos))"></span><span>+8% 이상</span><span>속 빈 점선 원: 인구 비공개</span>`;
-  else if(mode==="ag")L.innerHTML=`<span>고령화율</span><span>20%</span><span class="bar" style="background:linear-gradient(90deg,#C9CCC6,#D98A1F)"></span><span>80%</span><span>속 빈 점선 원: 계산 불가(육지 혼합 등)</span>`;
-  else if(mode==="gap")L.innerHTML=`<span>없는 서비스 수</span><span>0</span><span class="bar" style="background:linear-gradient(90deg,#C9CCC6,#7A4FA8)"></span><span>5</span>`;
+  if(mode==="ch")L.innerHTML=`<span>인구 변화율</span><span>-8% 이하</span><span class="bar" style="background:linear-gradient(90deg,var(--dec),var(--neu),var(--inc))"></span><span>+8% 이상</span><span>(주황 계열 감소 · 청회색 계열 증가)</span><span>속 빈 점선 원: 인구 비공개</span>`;
+  else if(mode==="ag")L.innerHTML=`<span>고령화율</span><span>20%</span><span class="bar" style="background:linear-gradient(90deg,var(--age0),var(--age1))"></span><span>80%</span><span>속 빈 점선 원: 계산 불가(육지 혼합 등)</span>`;
+  else if(mode==="gap")L.innerHTML=`<span>없는 서비스 수</span><span>0</span><span class="bar" style="background:linear-gradient(90deg,var(--gap0),var(--gap1))"></span><span>5</span>`;
   else L.innerHTML=GROUPS.filter(g=>g[0]!==NOD).map(([g,c])=>`<span class="chip" style="cursor:default"><i style="background:${c}"></i>${g}</span>`).join("")}
 
 
@@ -519,6 +577,14 @@ function showRoutes(d){
   zoomTo(Math.min(...los)-pad,Math.min(...las)-pad,Math.max(...los)+pad*3,Math.max(...las)+pad);scaleR()}
 
 /* 섬 카드 */
+function natPanel(first){
+  if(!D.length)return '<div class="empty'+(first?' hint0':'')+'"></div>';
+  const A=D.filter(d=>d.ch!=null),dec=A.filter(d=>d.ch<0).length/A.length;
+  return `<div class="natp${first?" hint0":""}"><h2>전국 섬 요약</h2><div class="sub">유인섬 ${D.length}곳 · 2025년 인구 ${num(D.reduce((s,d)=>s+(d.p25||0),0))}명(공개 섬 합)</div>
+  <p class="sumline">변화율을 구한 섬 ${A.length}곳 중 ${pc(dec,0)}가 2023년보다 줄었고, 중앙값은 ${pct(med(A.map(d=>d.ch)))}입니다.</p>
+  <div class="row"><span>의료기관 없는 섬</span><b>${D.filter(d=>d.med===0).length}곳</b></div>
+  <div class="row"><span>초중고 없는 섬</span><b>${D.filter(d=>d.sch===0).length}곳</b></div>
+  <p class="note" style="margin-top:12px">지도에서 원을 누르면 그 시군구의 섬 목록이, 섬을 누르면 상세 정보가 이 자리에 나옵니다. 이름으로 검색할 수도 있습니다.</p></div>`}
 function fac(label,v,unit="곳"){return `<div class="row"><span>${label}</span>${v===0?'<b class="none">없음</b>':`<b>${num(v)}${unit}</b>`}</div>`}
 function pick(d,zoom){
   if(d===sel&&routeOn)return;
@@ -534,49 +600,93 @@ function pickRegion(k){
   if(vb.w<40){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=40;vb.h=40*560/522;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;}
   drawIslands();setVB();regionPanel(k);
   if(window.matchMedia("(max-width:900px)").matches)$("#panel").scrollIntoView({behavior:"smooth",block:"start"})}
+let rSort="pop",rAll=false;
+const natStat=()=>{const A=D.filter(d=>d.ch!=null),G=D.filter(d=>d.ag!=null);return{ch:med(A.map(d=>d.ch)),ag:med(G.map(d=>d.ag)),med0:D.filter(d=>d.med===0).length/D.length,sch0:D.filter(d=>d.sch===0).length/D.length}};
+function cmpRow(label,rv,nv,fmt,signed){
+  if(rv==null)return `<div class="cmp"><div class="cl">${label}</div><div class="note">자료 없음(값을 구할 수 없어 비교하지 않습니다)</div></div>`;
+  const mx=Math.max(Math.abs(rv),Math.abs(nv||0))||1,colr=v=>signed?(v<0?"var(--dec)":"var(--inc)"):"var(--accent)";
+  const bar=(n,v)=>`<div class="cb"><span>${n}</span><div class="t"><i style="width:${Math.max(2,Math.abs(v)/mx*100).toFixed(1)}%;background:${colr(v)}"></i></div><b>${fmt(v)}</b></div>`;
+  return `<div class="cmp"><div class="cl">${label}</div>${bar("이 지역",rv)}${bar("전국",nv)}</div>`}
+function sortedIslands(all){
+  const a=[...all];if(rSort==="name")return a.sort((x,y)=>x.nm.localeCompare(y.nm,"ko"));
+  const f=rSort==="pop"?d=>d.p25:d=>d.ch,dir=rSort==="pop"?-1:1;
+  return a.sort((x,y)=>{const u=f(x),v=f(y);if(u==null&&v==null)return 0;if(u==null)return 1;if(v==null)return -1;return (u-v)*dir})}
+function renderList(k){
+  const all=D.filter(d=>rkey(d)===k),s=sortedIslands(all),lim=rAll?s.length:Math.min(10,s.length);
+  $("#ilist").innerHTML=s.slice(0,lim).map(d=>`<button type="button" data-id="${d.id}" class="${visible(d)?"":"off"}"${visible(d)?"":" disabled"}><span>${d.nm}</span><b>${d.p25==null?"비공개":num(d.p25)+"명"}</b><b class="${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"–":pct(d.ch)}</b></button>`).join("");
+  $("#ilist").querySelectorAll("button").forEach(b=>{const id=b.dataset.id;b.onclick=()=>pick(D.find(x=>x.id===id),true);
+    b.addEventListener("mouseenter",()=>hlDot(id));b.addEventListener("focus",()=>hlDot(id));b.addEventListener("mouseleave",()=>hlDot(null));b.addEventListener("blur",()=>hlDot(null))});
+  const m=$("#ilmore");m.hidden=s.length<=10;m.textContent=rAll?"접기":`전체 ${s.length}곳 보기`;m.setAttribute("aria-expanded",rAll)}
 function regionPanel(k){
-  const a=D.filter(d=>rkey(d)===k&&visible(d)),all=D.filter(d=>rkey(d)===k);
-  const A=a.filter(d=>d.ch!=null),dec=A.length?A.filter(d=>d.ch<0).length/A.length:null;
-  const list=[...all].sort((x,y)=>(y.p25||0)-(x.p25||0)).map(d=>`<button data-id="${d.id}"${visible(d)?"":" disabled style=\"opacity:.35;pointer-events:none\""}><span>${d.nm}</span><b>${d.p25==null?"비공개":num(d.p25)+"명"}</b><b class="${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"-":pct(d.ch)}</b></button>`).join("");
+  const a=D.filter(d=>rkey(d)===k&&visible(d)),all=D.filter(d=>rkey(d)===k),N=natStat();
+  const A=all.filter(d=>d.ch!=null),rch=med(A.map(d=>d.ch)),rag=med(all.filter(d=>d.ag!=null).map(d=>d.ag));
+  const m0=all.filter(d=>d.med===0).length,s0=all.filter(d=>d.sch===0).length;
+  let cmp="";if(rch!=null&&N.ch!=null){const df=(rch-N.ch)*100;cmp=Math.abs(df)<=1?`인구 변화율 중앙값 ${pct(rch)}로 전국(${pct(N.ch)})과 비슷합니다(±1%p 이내).`:`인구 변화율 중앙값 ${pct(rch)}로 전국(${pct(N.ch)})보다 ${Math.abs(df).toFixed(1)}%p ${df<0?"낮습니다":"높습니다"}.`}
+  const sortBtns=[["pop","인구순"],["ch","변화율 낮은 순"],["name","이름순"]].map(([v,l])=>`<button type="button" data-s="${v}" aria-pressed="${rSort===v}">${l}</button>`).join("");
   $("#panel").innerHTML=`<button class="back" id="bk">← 전국으로</button><h2>${k}</h2><div class="sub">섬 ${all.length}곳 · 2025년 인구 ${num(all.reduce((s,d)=>s+(d.p25||0),0))}명(공개 섬 합)</div>
-  <div class="sec"><h3>지역 요약</h3>
-   <div class="row"><span>변화율 중앙값</span><b>${pct(med(A.map(d=>d.ch)))}</b></div>
-   <div class="row"><span>인구가 줄어든 섬</span><b>${dec==null?"-":pc(dec,0)}</b></div>
-   <div class="row"><span>고령화율 중앙값</span><b>${pc(med(a.map(d=>d.ag)))}</b></div>
-   <div class="row"><span>의료기관 없는 섬</span><b>${all.filter(d=>d.med===0).length}곳</b></div>
-   <div class="row"><span>초중고 없는 섬</span><b>${all.filter(d=>d.sch===0).length}곳</b></div></div>
-  <div class="sec"><h3>섬 목록 (인구 순, 변화율)</h3><div class="il">${list}</div></div>`;
-  $("#bk").onclick=()=>{focus=null;sel=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=BLANK};
-  $("#panel").querySelectorAll(".il button").forEach(b=>b.onclick=()=>{const d=D.find(x=>x.id===b.dataset.id);pick(d,true)})}
+  <p class="sumline">섬 ${all.length}곳 중 의료기관이 없는 섬 ${m0}곳, 초중고가 없는 섬 ${s0}곳입니다. ${cmp}</p>
+  <div class="sec"><h3>전국과 비교</h3>
+   ${cmpRow("인구 변화율 중앙값",rch,N.ch,v=>pct(v),true)}
+   ${cmpRow("고령화율 중앙값",rag,N.ag,v=>pc(v,0))}
+   ${cmpRow("의료기관 없는 섬 비율",all.length?m0/all.length:null,N.med0,v=>pc(v,0))}
+   ${cmpRow("초중고 없는 섬 비율",all.length?s0/all.length:null,N.sch0,v=>pc(v,0))}</div>
+  <div class="sec"><h3>섬 목록</h3><div class="sortbar"><div class="seg" role="group" aria-label="목록 정렬">${sortBtns}</div></div><div class="il" id="ilist"></div><button type="button" class="more" id="ilmore" hidden></button></div>`;
+  $("#bk").onclick=()=>{focus=null;sel=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=natPanel()};
+  $("#panel").querySelectorAll(".sortbar button").forEach(b=>b.onclick=()=>{rSort=b.dataset.s;$("#panel").querySelectorAll(".sortbar button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderList(k)});
+  $("#ilmore").onclick=()=>{rAll=!rAll;renderList(k)};
+  rAll=false;renderList(k)}
 function groupMed(d){const a=D.filter(x=>x.ac===d.ac&&x.ch!=null).map(x=>x.ch);return med(a)}
+const Qt=(a,q)=>a[Math.min(a.length-1,Math.floor(q*(a.length-1)))];
+let STR=null;
+function strips(){if(STR)return STR;STR={};["ch","ag"].forEach(k=>{const a=D.map(d=>d[k]).filter(v=>v!=null).sort((x,y)=>x-y),lo=Qt(a,.02),hi=Qt(a,.98),sp=(hi-lo)||1,X=v=>6+(Math.max(lo,Math.min(hi,v))-lo)/sp*288;
+  let dots="";a.forEach((v,i)=>{dots+=`<circle cx="${X(v).toFixed(1)}" cy="${(15+((i*37)%11)-5).toFixed(0)}" r="1.7" fill="#41545B" fill-opacity=".3"/>`});
+  STR[k]={a,lo,hi,m:med(a),X,dots}});return STR}
+function strip(k,v,fmt,title){
+  const S=strips()[k];
+  let g=`<line x1="6" x2="294" y1="15" y2="15" stroke="#9ED2BA" stroke-width="1"/>`;
+  if(k==="ch"&&S.lo<0&&S.hi>0)g+=`<line x1="${S.X(0).toFixed(1)}" x2="${S.X(0).toFixed(1)}" y1="3" y2="27" stroke="#41545B" stroke-dasharray="2 2" stroke-opacity=".6"/>`;
+  g+=S.dots+`<line x1="${S.X(S.m).toFixed(1)}" x2="${S.X(S.m).toFixed(1)}" y1="5" y2="25" stroke="#41545B" stroke-width="1.5"/>`;
+  if(v!=null)g+=`<circle cx="${S.X(v).toFixed(1)}" cy="15" r="5.5" fill="#E5287A" stroke="#fff" stroke-width="1.5"/>`;
+  return `<div class="cmp"><div class="cl">${title}</div><svg class="strip" viewBox="0 0 300 30" role="img" aria-label="${title}: ${v==null?"자료 없음":fmt(v)}">${g}</svg><div class="sl"><span>${fmt(S.lo)}</span><span>전국 중앙값 ${fmt(S.m)}</span><span>${fmt(S.hi)}</span></div>${v==null?'<div class="note">이 섬은 값이 없어 위치를 표시하지 않습니다(자료 없음).</div>':""}</div>`}
+function spark(vals){
+  const pts=vals.map((v,i)=>v==null?null:[i,v]).filter(Boolean);if(pts.length<2)return "";
+  const lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1])),W=84,H=26,x=i=>4+i*(W-8)/2,y=v=>hi===lo?H/2:H-4-(v-lo)/(hi-lo)*(H-8);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="2023~2025년 인구 추이"><polyline points="${pts.map(p=>x(p[0]).toFixed(1)+","+y(p[1]).toFixed(1)).join(" ")}" fill="none" stroke="#4A696C" stroke-width="1.6"/>${pts.map((p,i)=>`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${i===pts.length-1?3:2}" fill="#4A696C"/>`).join("")}</svg>`}
 function panel(d){
   const mx=Math.max(d.p23||0,d.p24||0,d.p25||0,1);
   const bars=[["2023",d.p23],["2024",d.p24],["2025",d.p25]].map(([y,v])=>`<div><span>${v==null?"비공개":num(v)}</span><i style="height:${v==null?2:Math.max(3,v/mx*52)}px"></i><small>${y}</small></div>`).join("");
-  const gaps=[];if(d.med===0)gaps.push("의료기관 없음");if(d.ph===0)gaps.push("약국 없음");if(d.sch===0)gaps.push("초중고 없음");if(d.fin===0)gaps.push("농협·수협 점포 없음");if(d.biz!=null&&d.biz<10)gaps.push("상권업소 10곳 미만");
   const pol=d.pol1.map(p=>`<span class="badge hot">${p}</span>`).join("");
   const gm=groupMed(d);
-  let h=`<button class="back" id="br">← ${rkey(d)} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}${d.id==="479401003"?`<p class="note" style="margin:8px 0 0;color:#C8452E">한국섬진흥원 유인섬 현황정보 기준 수치입니다. 경비·관리 등 상주 인력이 포함됐을 가능성이 있어, 주민이 늘었다고 단정할 수 없습니다.</p>`:""}${d.rt?`<div><button class="rtbtn" id="rtbtn" type="button" aria-pressed="false">항로 보기 (야간 모드)</button></div>`:""}
-  <div class="badges">${d.ac===NOD?"":`<span class="badge" style="border-color:${GC[d.ac]}">${d.ac}</span>`}<span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
-  <div class="sec"><h3>인구 변화 2023→2025</h3>
-   <div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div>
-   ${d.ch!=null&&gm!=null?`<div class="note">같은 교통 편의성 그룹 중앙값 ${pct(gm)}</div>`:`<div class="note">${d.ac===NOD?"이 섬은 교통 편의성 비교에서 제외했습니다.":"인구가 비공개(*)이거나 2023년 인구가 없어 계산하지 못했습니다."}</div>`}
-   <div class="bars">${bars}</div></div>
+  const items=[["의료기관",d.med,1],["약국",d.ph,1],["초중고",d.sch,1],["어린이집·유치원",d.kg,1],["농협·수협 점포",d.fin,1],["행정기관",d.adm,1],["치안시설",d.pol,1],["소방시설",d.fire,1],["우체국",d.po,1],["상권업소 10곳 이상",d.biz,10]].filter(x=>x[1]!=null).map(([l,v,t])=>[l,v>=t]);
+  const chk=[...items.filter(x=>!x[1]),...items.filter(x=>x[1])].map(([l,ok])=>`<div class="ck ${ok?"ok":"miss"}"><span class="ic" aria-hidden="true">${ok?"✓":"✕"}</span><span><span class="vh0">${ok?"있음: ":"없음: "}</span>${l}</span></div>`).join("");
+  let cmpS="";
+  if(d.ch!=null&&gm!=null){const df=(d.ch-gm)*100;cmpS=Math.abs(df)<=1?`같은 교통 편의성 그룹(${d.ac})의 중앙값 ${pct(gm)}과 비슷합니다(±1%p 이내).`:`같은 교통 편의성 그룹(${d.ac})의 중앙값 ${pct(gm)}보다 ${Math.abs(df).toFixed(1)}%p ${df<0?"낮습니다":"높습니다"}.`}
+  else cmpS=d.ac===NOD?"이 섬은 교통 편의성 비교에서 제외했습니다.":"인구가 비공개(*)이거나 2023년 인구가 없어 변화율을 계산하지 못했습니다.";
+  let h=`<button class="back" id="br">← ${d.sg} 섬 목록</button><h2>${d.nm}</h2><div class="sub">${d.sd} ${d.sg} · ${d.ar!=null?d.ar+" km²":"면적 미상"}</div>${d.id===SOM?`<div class="badge2">사진 다큐멘터리 〈소멸예보〉의 섬</div>`:""}${d.id==="479401003"?`<p class="note" style="margin:8px 0 0;color:#C8452E">한국섬진흥원 유인섬 현황정보 기준 수치입니다. 경비·관리 등 상주 인력이 포함됐을 가능성이 있어, 주민이 늘었다고 단정할 수 없습니다.</p>`:""}${d.rt?`<div><button class="rtbtn" id="rtbtn" type="button" aria-pressed="false">항로 보기 (야간 모드)</button></div>`:""}
+  <div class="badges">${d.ac===NOD?"":`<span class="badge"><i class="dot" style="background:${GC[d.ac]}"></i>${d.ac}</span>`}<span class="badge">${d.cn}</span>${d.inc?'<span class="badge">인천</span>':""}${pol}</div>
+  <div class="kpi"><div><small>2025년 인구</small><div class="big">${d.p25==null?"비공개":num(d.p25)+"명"}</div>${spark([d.p23,d.p24,d.p25])}</div>
+   <div><small>인구 변화 2023→2025</small><div class="big ${d.ch==null?"":d.ch<0?"neg":"pos"}">${d.ch==null?"계산 불가":pct(d.ch)}</div></div>
+   <div><small>고령화율(65세+)</small><div class="big">${d.ag==null?"계산 불가":pc(d.ag,0)}</div></div></div>
+  <p class="cmpsent">${cmpS}</p>
+  <div class="sec"><h3>이 섬에서 살려면</h3>${chk?`<div class="chk">${chk}</div>`:'<div class="note">자료 없음</div>'}</div>
+  <div class="sec"><h3>전국 섬 속에서의 위치</h3>${strip("ch",d.ch,v=>pct(v),"인구 변화율")}${strip("ag",d.ag,v=>pc(v,0),"고령화율")}<div class="note">회색 점 하나가 섬 하나, 분홍 큰 점이 이 섬입니다. 양 끝은 상·하위 2%를 잘라 표시했습니다.</div></div>
+  <details class="det"><summary>세부 숫자 보기</summary>
+  <div class="sec" style="border-top:0"><h3>인구 추이 (명)</h3><div class="bars">${bars}</div></div>
   <div class="sec"><h3>고령화와 청년층</h3>`;
   if(d.ag!=null)h+=`<div class="row"><span>65세 이상 비율 (2025)</span><b>${pc(d.ag)}</b></div><div class="row"><span>19~34세 비율 (2025)</span><b>${pc(d.yo)}</b></div><div class="row"><span>고령화율 2023→2025</span><b>${pc(d.ag23)} → ${pc(d.ag)}</b></div>${d.ageN>1?`<div class="note">리 단위 값이라 이웃한 섬 ${d.ageN}곳이 같은 값을 공유합니다.</div>`:""}`;
-  else h+=`<div class="note">이 섬은 육지가 섞인 지역이거나 연결이 불확실해 계산하지 않았습니다.</div>`;
+  else h+=`<div class="note">이 섬은 육지가 섞인 지역이거나 연결이 불확실해 계산하지 않았습니다(자료 없음).</div>`;
   h+=`</div><div class="sec"><h3>의료·교육·행정 서비스 (2025)</h3>
    ${fac("의료기관",d.med)}${fac("병상",d.bed,"개")}${fac("의사",d.doc,"명")}${fac("약국",d.ph)}
    ${fac("초중고 학교",d.sch)}<div class="row"><span>초중고 학생</span><b>${num(d.stu)}명</b></div>${fac("어린이집·유치원",d.kg)}<div class="row"><span>폐교</span><b>${num(d.cl)}곳</b></div>
-   ${fac("행정기관(읍면동사무소)",d.adm)}${fac("치안시설",d.pol)}${fac("소방시설",d.fire)}${fac("우체국",d.po)}${fac("농협·수협 점포",d.fin)}${fac("상권업소",d.biz)}
-   ${gaps.length?`<div class="gapchips">${gaps.map(g=>`<span>${g}</span>`).join("")}</div>`:`<div class="note" style="margin-top:6px">핵심 서비스가 모두 있습니다.</div>`}</div>
+   ${fac("행정기관(읍면동사무소)",d.adm)}${fac("치안시설",d.pol)}${fac("소방시설",d.fire)}${fac("우체국",d.po)}${fac("농협·수협 점포",d.fin)}${fac("상권업소",d.biz)}</div>
   <div class="sec"><h3>여객선</h3>`;
   h+=`<div class="row"><span>2025년 운항</span><b>${d.sv||"-"}</b></div>`;
   if(d.rt){
     h+=`<div class="row"><span>이용 항로</span><b style="text-align:right">${d.rt}</b></div><div class="row"><span>소요 시간</span><b style="text-align:right">${d.tm}</b></div><div class="row"><span>일평균 운항 (2025)</span><b>${d.dly==null?"-":d.dly+"회"}</b></div><div style="margin-top:6px" class="note">결항률 (결항 ÷ 운항+결항)</div>`;
     [["2023",d.cr23],["2024",d.cr24],["2025",d.cr25]].forEach(([y,v])=>{h+=`<div class="cr"><em>${y}</em><div class="t"><i style="width:${v==null?0:Math.min(100,v*100)}%"></i></div><b>${v==null?"-":(v*100).toFixed(0)+"%"}</b></div>`})}
   else h+=`<div class="note">${d.inc?"이 섬은 연보 항로에 연결되지 않았거나 육지와 연결된 섬입니다.":"항로별 결항률은 인천 섬만 정리했습니다."}</div>`;
-  h+=`</div>`;
-  $("#panel").innerHTML=h;if(d.rt)$("#rtbtn").onclick=()=>{routeOn?clearRoutes():showRoutes(d)};$("#br").onclick=()=>{focus=rkey(d);regionPanel(focus);drawIslands()}}
+  h+=`</div></details>`;
+  $("#panel").innerHTML=h;if(d.rt)$("#rtbtn").onclick=()=>{routeOn?clearRoutes():showRoutes(d)};$("#br").onclick=()=>{focus=rkey(d);rAll=false;regionPanel(focus);drawIslands()}}
 
 /* 요약 */
 function summary(){
@@ -598,14 +708,14 @@ function vizNat(A,aged){
   const dec=a=>a.filter(d=>d.ch<0).length/a.length;
   const p0=A.reduce((s,d)=>s+d.p23,0),p1=A.reduce((s,d)=>s+d.p25,0);
   const L1=["-20%↓","-20~-10","-10~-5","-5~0","0~5","5~10","10%↑"],E1=[-.2,-.1,-.05,0,.05,.1];
-  const C1=["#41545B","#41545B","#41545B","#41545B","#A0CA68","#A0CA68","#A0CA68"];
+  const dc=css("--dec"),ic=css("--inc"),C1=[dc,dc,dc,dc,ic,ic,ic];
   $("#v1h").innerHTML=`변화율을 구한 섬 ${A.length}곳 중 <b>${pc(dec(A),0)}</b>가 2023년보다 줄었고, 가운데 섬의 변화율은 <b>${pct(med(A.map(d=>d.ch)))}</b>입니다.`;
   $("#v1").innerHTML=histo(A.map(d=>d.ch),E1,L1,C1);
-  $("#v1n").textContent=`막대는 2023→2025년 인구 변화율 구간별 섬의 수입니다. 어두운 색은 감소, 연두색은 증가입니다. 섬을 모두 합친 변화율은 ${pct(p1/p0-1)}로, 큰 섬 몇 곳이 전체를 끌어올립니다.`;
+  $("#v1n").textContent=`막대는 2023→2025년 인구 변화율 구간별 섬의 수입니다. 주황 계열은 감소, 청회색 계열은 증가입니다. 섬을 모두 합친 변화율은 ${pct(p1/p0-1)}로, 큰 섬 몇 곳이 전체를 끌어올립니다.`;
   const L2=["20%↓","20~30","30~40","40~50","50~60","60%↑"],E2=[.2,.3,.4,.5,.6];
   const am=med(aged.map(d=>d.ag)),ym=med(aged.map(d=>d.yo));
   $("#v2h").innerHTML=`고령화율을 구한 섬 ${aged.length}곳의 중앙값은 <b>${pc(am)}</b>, 청년(15~39세) 비율 중앙값은 <b>${pc(ym)}</b>입니다.`;
-  $("#v2").innerHTML=histo(aged.map(d=>d.ag),E2,L2,["#E9C998","#E4B66F","#DFA146","#D98A1F","#B8730F","#8F5A0C"]);
+  $("#v2").innerHTML=histo(aged.map(d=>d.ag),E2,L2,[.15,.25,.35,.45,.55,.7].map(colAge));
   $("#v2n").textContent="막대는 65세 이상 주민 비율(2025년) 구간별 섬의 수입니다. 색이 진할수록 고령화가 심합니다.";
   const I=D.filter(d=>d.inc);
   const rowsS=[["의료기관 없음",d=>d.med===0],["초중고 없음",d=>d.sch===0],["농협·수협 점포 없음",d=>d.fin===0]];
@@ -634,7 +744,7 @@ function doc(){
   if(DOC.url){b.href=DOC.url}else{b.removeAttribute("href");b.setAttribute("aria-disabled","true");$("#doclabel").textContent="영상 링크 준비 중"}}
 
 Promise.all([fetch("islands.json").then(r=>r.json()),fetch("provinces.json").then(r=>r.json())]).then(([d,p])=>{
-  D=d;PROV=p;drawProv();buildCtl();drawIslands();legend();summary();doc();setVB();
+  D=d;PROV=p;drawProv();buildCtl();drawIslands();legend();summary();doc();setVB();$("#panel").innerHTML=natPanel(true);
   const pop=[...D].sort((a,b)=>(b.p25||0)-(a.p25||0))[0];void pop;
 }).catch(e=>{$("#panel").innerHTML='<div class="empty">자료를 불러오지 못했습니다. 페이지를 다시 열어 주세요.</div>'});
 
@@ -642,8 +752,12 @@ Promise.all([fetch("islands.json").then(r=>r.json()),fetch("provinces.json").the
 function go(k,push){if(!P[k])k="map";for(const x in P){document.getElementById(P[x]).hidden=x!==k}
 document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.p===k));
 if(push)try{history.replaceState(null,"","#"+k)}catch(e){}
-if(k!=="map"){window.scrollTo(0,0);clearRoutes();focus=null;sel=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=EMPTY}}
-$("#mapbox").addEventListener("pointerdown",()=>{const p=$("#panel");if(p.querySelector(".hint0"))p.innerHTML=BLANK});
+const why=$(".why");if(why)why.hidden=k!=="map";
+if(k!=="map"){clearRoutes();focus=null;sel=null;vb={...VB0};drawIslands();setVB();$("#panel").innerHTML=natPanel(true)}
+if(push){const m=document.querySelector("main");window.scrollTo(0,Math.max(0,m.getBoundingClientRect().top+window.scrollY-$("#tabs").offsetHeight-8))}}
+function setTabH(){document.documentElement.style.setProperty("--tabh",$("#tabs").offsetHeight+"px")}
+setTabH();window.addEventListener("resize",setTabH);
+$("#mapbox").addEventListener("pointerdown",()=>{const h=$("#panel").querySelector(".hint0");if(h)h.classList.remove("hint0")});
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.p,true)));
 go((location.hash||"").slice(1),false)})();
 </script>
